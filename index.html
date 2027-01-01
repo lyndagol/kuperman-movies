@@ -389,7 +389,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="זיכרון גורלי" data-en="Total Recall" data-audience="טלי ואדם">
+      <div class="movie-card" data-movie="זיכרון גורלי" data-en="Total Recall (1990 film)" data-audience="טלי ואדם">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>זיכרון גורלי</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%96%D7%99%D7%9B%D7%A8%D7%95%D7%9F_%D7%92%D7%95%D7%A8%D7%9C%D7%99_(%D7%A1%D7%A8%D7%98,_1990)" target="_blank" rel="noopener">זיכרון גורלי</a> – <span class="movie-en">Total Recall</span></div>
@@ -429,7 +429,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="ליידי נץ" data-en="Ladyhawke" data-audience="כולם">
+      <div class="movie-card" data-movie="ליידי נץ" data-en="Ladyhawke (film)" data-audience="כולם">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>ליידי נץ</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9C%D7%99%D7%99%D7%93%D7%99_%D7%A0%D7%A5" target="_blank" rel="noopener">ליידי נץ</a> – <span class="movie-en">Ladyhawke</span></div>
@@ -499,7 +499,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="אויב המדינה" data-en="Enemy of the State" data-audience="טלי ואדם">
+      <div class="movie-card" data-movie="אויב המדינה" data-en="Enemy of the State (film)" data-audience="טלי ואדם">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>אויב המדינה</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%90%D7%95%D7%99%D7%91_%D7%94%D7%9E%D7%93%D7%99%D7%A0%D7%94" target="_blank" rel="noopener">אויב המדינה</a> – <span class="movie-en">Enemy of the State</span></div>
@@ -927,7 +927,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="גבעת ווטרשיפ" data-en="Watership Down (1978 film)" data-audience="טלי ואדם">
+      <div class="movie-card" data-movie="גבעת ווטרשיפ" data-en="Watership Down (1978 film)" data-wiki-alt="Watership Down" data-audience="טלי ואדם">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>גבעת ווטרשיפ</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%92%D7%91%D7%A2%D7%AA_%D7%95%D7%95%D7%98%D7%A8%D7%A9%D7%99%D7%A4" target="_blank" rel="noopener">גבעת ווטרשיפ</a> – <span class="movie-en">Watership Down</span></div>
@@ -937,7 +937,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="וואלאס וגרומיט" data-en="Wallace &amp; Gromit" data-audience="כולם">
+      <div class="movie-card" data-movie="וואלאס וגרומיט" data-en="Wallace & Gromit" data-wiki-alt="Wallace & Gromit: The Curse of the Were-Rabbit" data-audience="כולם">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>וואלאס וגרומיט</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%95%D7%95%D7%90%D7%9C%D7%90%D7%A1_%D7%95%D7%92%D7%A8%D7%95%D7%9E%D7%99%D7%98" target="_blank" rel="noopener">וואלאס וגרומיט</a> – <span class="movie-en">Wallace &amp; Gromit</span></div>
@@ -1007,7 +1007,7 @@
 
     const VOTERS = ['אדם', 'טלי', 'הילה', 'רועי', 'אורי'];
     const STORAGE_KEY = 'kuperman_movies_votes_v1';
-    const POSTER_CACHE_KEY = 'kuperman_movies_posters_v1';
+    const POSTER_CACHE_KEY = 'kuperman_movies_posters_v2';
 
     let votesState = {};
     let showOnlyVoted = false;
@@ -1273,15 +1273,18 @@
     }
 
     async function resolvePosterForCard(card) {
-      const enTitle = card.dataset.en;
+      const enTitle = (card.dataset.en || '').replace(/&amp;/g, '&');
       if (!enTitle) return;
       if (posterCache[enTitle]) {
         setPosterImage(card, posterCache[enTitle]);
         return;
       }
 
-      // 1. ניסיון ראשון: ויקיפדיה באנגלית
+      // 1. ניסיון ראשון: ויקיפדיה באנגלית (וכותרת חלופית אם הוגדרה)
       let thumb = await fetchWikiSummaryThumb('en', enTitle);
+      if (!thumb && card.dataset.wikiAlt) {
+        thumb = await fetchWikiSummaryThumb('en', card.dataset.wikiAlt);
+      }
 
       // 2. גיבוי: ויקיפדיה בעברית מתוך הקישור של הכרטיסייה
       if (!thumb) {
