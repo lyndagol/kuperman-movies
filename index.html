@@ -585,7 +585,7 @@
 
     .stars-wrap {
       display: inline-flex;
-      direction: ltr;
+      direction: rtl;
     }
 
     .star-btn {
@@ -1905,6 +1905,23 @@
           mMeta.note = e.target.value;
           saveLocalMeta();
           syncMetaToRemote(movie, true);
+        });
+        noteInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            clearTimeout(noteTimers[movie]);
+            mMeta.note = e.target.value;
+            saveLocalMeta();
+            syncMetaToRemote(movie, false);
+            noteInput.blur();
+            const prevBg = noteInput.style.backgroundColor;
+            noteInput.style.backgroundColor = '#dcfce7';
+            noteInput.style.borderColor = '#16a34a';
+            setTimeout(() => {
+              noteInput.style.backgroundColor = prevBg;
+              noteInput.style.borderColor = '';
+            }, 900);
+          }
         });
         noteRow.appendChild(noteInput);
         container.appendChild(noteRow);
