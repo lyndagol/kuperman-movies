@@ -37,12 +37,13 @@
     header {
       background: linear-gradient(135deg, #1e3a8a, #3b82f6);
       color: #fff;
-      padding: 1.1rem 1rem;
+      padding: 1.2rem 1rem;
+      margin-top: 28px;
       text-align: center;
       box-shadow: 0 2px 10px rgba(0,0,0,0.12);
       position: relative;
-      overflow: hidden;
-      min-height: 92px;
+      overflow: visible;
+      min-height: 105px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -62,24 +63,24 @@
 
     .family-emblem {
       position: absolute;
-      right: 16px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 240px;
-      height: 240px;
+      right: 24px;
+      top: -28px;
+      width: 155px;
+      height: 155px;
       object-fit: cover;
       border-radius: 50%;
-      border: none;
-      box-shadow: none;
-      opacity: 0.30;
+      border: 3px solid rgba(245, 208, 97, 0.85);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
+      opacity: 0.92;
       cursor: pointer;
       transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 3;
+      z-index: 120;
+      background: #1e293b;
     }
 
     .family-emblem:hover {
-      opacity: 0.55;
-      transform: translateY(-50%) scale(1.03);
+      opacity: 1;
+      transform: scale(1.04);
     }
 
     .emblem-modal {
@@ -554,9 +555,9 @@
     .ratings-panel {
       display: none;
       flex-wrap: wrap;
-      gap: 0.55rem 0.9rem;
-      margin-top: 0.5rem;
-      padding: 0.55rem 0.7rem;
+      gap: 0.45rem 0.85rem;
+      margin-top: 0.45rem;
+      padding: 0.45rem 0.65rem;
       background: #f8fafc;
       border: 1px solid #e2e8f0;
       border-radius: 8px;
@@ -675,6 +676,161 @@
       border-color: #fbcfe8;
     }
 
+
+    .move-list-btn {
+      margin-right: auto;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      transition: all 0.12s ease;
+    }
+
+    .move-list-btn:hover {
+      background: #e2e8f0;
+      border-color: #94a3b8;
+    }
+
+    .movie-card:not(.seen) .move-list-btn {
+      background: #ecfdf5;
+      color: #065f46;
+      border-color: #a7f3d0;
+    }
+
+    .movie-card:not(.seen) .move-list-btn:hover {
+      background: #d1fae5;
+    }
+
+    .movie-card.seen .move-list-btn {
+      background: #eff6ff;
+      color: #1e40af;
+      border-color: #bfdbfe;
+    }
+
+    .movie-card.seen .move-list-btn:hover {
+      background: #dbeafe;
+    }
+
+    .watched-by-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+      margin: 0.35rem 0;
+      font-size: 0.88rem;
+      color: #334155;
+    }
+
+    .tag-toggle-btn.watched-btn.active {
+      background: #dcfce7;
+      color: #166534;
+      border-color: #86efac;
+    }
+
+    .comments-section {
+      margin-top: 0.55rem;
+      padding-top: 0.5rem;
+      border-top: 1px dashed #e2e8f0;
+    }
+
+    .comments-toggle-btn {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      border-radius: 999px;
+      padding: 0.22rem 0.65rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .comments-toggle-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .comments-panel {
+      display: none;
+      margin-top: 0.45rem;
+      padding: 0.55rem 0.7rem;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }
+
+    .comments-panel.open {
+      display: block;
+    }
+
+    .comments-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .comment-item {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 0.35rem 0.55rem;
+      font-size: 0.84rem;
+      color: #1e293b;
+    }
+
+    .comment-author {
+      font-weight: 700;
+      color: #1d4ed8;
+      margin-left: 0.35rem;
+    }
+
+    .comment-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      align-items: center;
+    }
+
+    .comment-form select {
+      padding: 0.32rem 0.45rem;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.84rem;
+      font-family: inherit;
+      background: #fff;
+    }
+
+    .comment-form input {
+      flex: 1;
+      min-width: 160px;
+      padding: 0.32rem 0.6rem;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.84rem;
+      font-family: inherit;
+    }
+
+    .comment-form button {
+      padding: 0.32rem 0.75rem;
+      border-radius: 6px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .comment-form button:hover {
+      background: var(--accent-dark);
+    }
+
     .footer {
       text-align: center;
       color: var(--muted);
@@ -687,11 +843,14 @@
       .header-inner {
         padding-right: 0;
       }
+      header {
+        margin-top: 18px;
+      }
       .family-emblem {
-        width: 150px;
-        height: 150px;
-        right: -12px;
-        transform: translateY(-50%);
+        width: 96px;
+        height: 96px;
+        right: 10px;
+        top: -18px;
       }
       header h1 {
         font-size: 1.3rem;
@@ -730,7 +889,7 @@
     <div class="controls">
       <div class="controls-row">
         <input type="text" id="searchInput" placeholder="חיפוש לפי שם סרט, שחקן, במאי או תקציר..." />
-        <button type="button" class="filter-btn" id="filterVotedBtn">רק סרטים עם הצבעות</button>
+        <button type="button" class="filter-btn" id="filterVotedBtn">רק סרטים מדורגים</button>
         <button type="button" class="filter-btn audience-filter" data-audience="טלי">טלי</button>
         <button type="button" class="filter-btn audience-filter" data-audience="הילה">הילה</button>
         <button type="button" class="filter-btn audience-filter" data-audience="אדם">אדם</button>
@@ -897,9 +1056,6 @@
           <div class="movie-summary"><strong>תקציר:</strong> מלחמה עתיקה בין שני גזעי רובוטים משני-צורה מגיעה לכדור הארץ.</div>
         </div>
       </div>
-
-      <div class="movie-card" data-movie="המומיה והמומיה חוזרת" data-en="The Mummy (1999 film)" data-audience="כולם" data-genres="אקשן,פנטזיה" data-suggested-by="לינדה">
-        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>המומיה</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%94%D7%9E%D7%95%D7%9E%D7%99%D7%94_(%D7%A1%D7%A8%D7%98,_1999)" target="_blank" rel="noopener">המומיה והמומיה חוזרת</a> – <span class="movie-en">The Mummy &amp; The Mummy Returns</span></div>
           <div class="movie-meta"><strong>שנה:</strong> 1999–2001 | <strong>אורך:</strong> 124 / 130 דק' | <strong>במאי:</strong> סטיבן סומרס | <strong>ארץ:</strong> ארה"ב</div>
@@ -1478,10 +1634,10 @@
 
         // בניית פאנל דירוג אישי לכל בן משפחה
         let section = card.querySelector('.ratings-section');
-        let wasOpen = false;
+        let wasOpen = true;
         if (section) {
           const oldPanel = section.querySelector('.ratings-panel');
-          wasOpen = oldPanel && oldPanel.classList.contains('open');
+          wasOpen = oldPanel ? oldPanel.classList.contains('open') : true;
         } else {
           section = document.createElement('div');
           section.className = 'ratings-section';
@@ -1492,7 +1648,9 @@
         const toggleBtn = document.createElement('button');
         toggleBtn.type = 'button';
         toggleBtn.className = 'ratings-toggle-btn';
-        toggleBtn.textContent = count > 0 ? `⭐ דרגו (ממוצע ${avg.toFixed(1)})` : '⭐ הוסיפו דירוג אישי (1–5)';
+        const isSeen = card.classList.contains('seen');
+        const modeLabel = isSeen ? 'ציון אחרי צפייה' : 'עניין לצפייה';
+        toggleBtn.textContent = count > 0 ? `⭐ ${modeLabel} (ממוצע ${avg.toFixed(1)})` : `⭐ ${modeLabel} (1–5)`;
 
         const panel = document.createElement('div');
         panel.className = 'ratings-panel' + (wasOpen ? ' open' : '');
@@ -1605,7 +1763,10 @@
               movie,
               suitable: m.suitable || [],
               recommended: m.recommended || [],
-              note: m.note || ''
+              note: m.note || '',
+              watchedBy: m.watchedBy || [],
+              seen: Boolean(m.seen),
+              comments: m.comments || []
             })
           });
         } catch (err) {
@@ -1638,13 +1799,20 @@
       }
     }
 
-    function getMetaFor(movie, defaultAud) {
+    function getMetaFor(movie, defaultAud, defaultSeen = false) {
       if (!metaState[movie]) {
         metaState[movie] = {
           suitable: getInitialSuitableKids(defaultAud),
           recommended: [],
-          note: ''
+          note: '',
+          watchedBy: [],
+          seen: defaultSeen,
+          comments: []
         };
+      } else {
+        if (!Array.isArray(metaState[movie].watchedBy)) metaState[movie].watchedBy = [];
+        if (typeof metaState[movie].seen !== 'boolean') metaState[movie].seen = defaultSeen;
+        if (!Array.isArray(metaState[movie].comments)) metaState[movie].comments = [];
       }
       return metaState[movie];
     }
@@ -1741,10 +1909,132 @@
         noteRow.appendChild(noteInput);
         container.appendChild(noteRow);
 
-        // הכנס לפני שורת ההצבעות אם היא כבר קיימת
-        const votesRow = body.querySelector('.votes-row');
-        if (votesRow) {
-          body.insertBefore(container, votesRow);
+        // שורת "כבר צפו:" + כפתור העברה בין הרשימות
+        const watchedRow = document.createElement('div');
+        watchedRow.className = 'watched-by-row';
+        const watchedLabel = document.createElement('span');
+        watchedLabel.className = 'tags-meta-label';
+        watchedLabel.textContent = 'כבר צפו:';
+        watchedRow.appendChild(watchedLabel);
+
+        VOTERS.forEach(person => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isWatched = mMeta.watchedBy.includes(person);
+          btn.className = 'tag-toggle-btn watched-btn' + (isWatched ? ' active' : '');
+          btn.textContent = person;
+          btn.addEventListener('click', () => {
+            if (mMeta.watchedBy.includes(person)) {
+              mMeta.watchedBy = mMeta.watchedBy.filter(p => p !== person);
+            } else {
+              mMeta.watchedBy.push(person);
+            }
+            saveLocalMeta();
+            syncMetaToRemote(movie);
+            renderAudienceBadges();
+          });
+          watchedRow.appendChild(btn);
+        });
+
+        const moveBtn = document.createElement('button');
+        moveBtn.type = 'button';
+        moveBtn.className = 'move-list-btn';
+        const isCurrentlySeen = card.classList.contains('seen');
+        moveBtn.textContent = isCurrentlySeen ? '↩️ החזר ל"עוד לא ראינו"' : '✅ העבר ל"כבר ראינו"';
+        moveBtn.addEventListener('click', () => {
+          const nowSeen = !card.classList.contains('seen');
+          mMeta.seen = nowSeen;
+          card.classList.toggle('seen', nowSeen);
+          if (nowSeen && seenList) {
+            seenList.appendChild(card);
+          } else if (!nowSeen && unseenList) {
+            unseenList.appendChild(card);
+          }
+          saveLocalMeta();
+          syncMetaToRemote(movie);
+          updateTabCounts();
+          renderAudienceBadges();
+          applySort();
+          applyFilters();
+        });
+        watchedRow.appendChild(moveBtn);
+        container.appendChild(watchedRow);
+
+        // סקציית תגובות משפחתיות
+        const commentsSection = document.createElement('div');
+        commentsSection.className = 'comments-section';
+        const cCount = (mMeta.comments || []).length;
+        const cToggle = document.createElement('button');
+        cToggle.type = 'button';
+        cToggle.className = 'comments-toggle-btn';
+        cToggle.textContent = cCount > 0 ? `💬 תגובות (${cCount})` : '💬 הוסיפו תגובה';
+
+        const cPanel = document.createElement('div');
+        cPanel.className = 'comments-panel' + (cCount > 0 ? ' open' : '');
+
+        cToggle.addEventListener('click', () => {
+          cPanel.classList.toggle('open');
+        });
+
+        const cList = document.createElement('div');
+        cList.className = 'comments-list';
+        (mMeta.comments || []).forEach(c => {
+          const item = document.createElement('div');
+          item.className = 'comment-item';
+          const authorSpan = document.createElement('span');
+          authorSpan.className = 'comment-author';
+          authorSpan.textContent = (c.author || 'מישהו') + ':';
+          item.appendChild(authorSpan);
+          item.appendChild(document.createTextNode(' ' + (c.text || '')));
+          cList.appendChild(item);
+        });
+        cPanel.appendChild(cList);
+
+        const cForm = document.createElement('div');
+        cForm.className = 'comment-form';
+        const cSelect = document.createElement('select');
+        VOTERS.forEach(v => {
+          const opt = document.createElement('option');
+          opt.value = v;
+          opt.textContent = v;
+          cSelect.appendChild(opt);
+        });
+        const cInput = document.createElement('input');
+        cInput.type = 'text';
+        cInput.placeholder = 'מה חשבתם על הסרט?';
+        const cSubmit = document.createElement('button');
+        cSubmit.type = 'button';
+        cSubmit.textContent = 'שלח';
+        const submitComment = () => {
+          const txt = cInput.value.trim();
+          if (!txt) return;
+          mMeta.comments.push({ author: cSelect.value, text: txt });
+          cInput.value = '';
+          saveLocalMeta();
+          syncMetaToRemote(movie);
+          renderAudienceBadges();
+        };
+        cSubmit.addEventListener('click', submitComment);
+        cInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            submitComment();
+          }
+        });
+
+        cForm.appendChild(cSelect);
+        cForm.appendChild(cInput);
+        cForm.appendChild(cSubmit);
+        cPanel.appendChild(cForm);
+
+        commentsSection.appendChild(cToggle);
+        commentsSection.appendChild(cPanel);
+        container.appendChild(commentsSection);
+
+        // הכנס לפני אזור הדירוג אם הוא כבר קיים
+        const ratingsSection = body.querySelector('.ratings-section');
+        if (ratingsSection) {
+          body.insertBefore(container, ratingsSection);
         } else {
           body.appendChild(container);
         }
@@ -1782,8 +2072,12 @@
       return VOTERS.filter(v => Boolean(m[v])).length;
     }
 
-    // --- בניית שורת כפתורי הצבעה לכל כרטיסייה ---
+    // --- שורת "מעניין את:" הוסרה (הוחלפה בדירוג הכוכבים) ---
     function renderVoteRows() {
+      document.querySelectorAll('.votes-row').forEach(el => el.remove());
+      return;
+    }
+    function _unused_renderVoteRows() {
       cards.forEach(card => {
         const movie = card.dataset.movie;
         const body = card.querySelector('.movie-body');
@@ -1860,13 +2154,14 @@
             ratingsState = data.ratings;
             saveLocalRatings();
           }
+          applySeenPlacement();
           renderAudienceBadges();
           renderVoteRows();
           renderRatingWidgets();
           applySort();
           applyFilters();
           statusBar.className = 'status-bar connected';
-          statusBar.textContent = 'מחובר ל-Google Sheets: ההצבעות, הדירוגים, התגיות וההערות מסונכרנים בזמן אמת לכל המשפחה!';
+          statusBar.textContent = 'מחובר ל-Google Sheets: הדירוגים, התגיות וההערות מסונכרנים בזמן אמת לכל המשפחה!';
         }
       } catch (err) {
         statusBar.textContent = 'לא ניתן להתחבר ל-Google Sheets כרגע (מציג נתונים מקומיים).';
@@ -1880,7 +2175,7 @@
         const text = card.innerText.toLowerCase();
         const mMeta = getMetaFor(card.dataset.movie, card.dataset.audience || '');
         const matchesSearch = !q || text.includes(q) || (mMeta.note && mMeta.note.toLowerCase().includes(q));
-        const matchesVoted = !showOnlyVoted || countVotes(card.dataset.movie) > 0;
+        const matchesVoted = !showOnlyVoted || getAverageRating(card.dataset.movie).count > 0;
         let matchesAudience = true;
         if (selectedAudience) {
           matchesAudience = mMeta.suitable.includes(selectedAudience) || mMeta.recommended.includes(selectedAudience);
@@ -2100,6 +2395,22 @@
     renderGenreBadges();
     renderSuggestedByBadges();
     loadLocalMeta();
+    function applySeenPlacement() {
+      cards.forEach(card => {
+        const defaultSeen = card.classList.contains('seen');
+        const mMeta = getMetaFor(card.dataset.movie, card.dataset.audience || '', defaultSeen);
+        if (typeof mMeta.seen === 'boolean') {
+          card.classList.toggle('seen', mMeta.seen);
+          if (mMeta.seen && seenList && card.parentElement !== seenList) {
+            seenList.appendChild(card);
+          } else if (!mMeta.seen && unseenList && card.parentElement !== unseenList) {
+            unseenList.appendChild(card);
+          }
+        }
+      });
+      updateTabCounts();
+    }
+    applySeenPlacement();
     renderAudienceBadges();
     loadLocalVotes();
     renderVoteRows();
