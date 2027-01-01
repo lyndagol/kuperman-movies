@@ -37,13 +37,13 @@
     header {
       background: linear-gradient(135deg, #1e3a8a, #3b82f6);
       color: #fff;
-      padding: 1.2rem 1rem;
-      margin-top: 28px;
+      padding: 0.45rem 1rem;
+      margin-top: 12px;
       text-align: center;
       box-shadow: 0 2px 10px rgba(0,0,0,0.12);
       position: relative;
       overflow: visible;
-      min-height: 105px;
+      min-height: 54px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -63,16 +63,16 @@
 
     .family-emblem {
       position: absolute;
-      right: 24px;
-      top: -28px;
-      width: 155px;
-      height: 155px;
+      right: 18px;
+      top: -12px;
+      width: 145px;
+      height: 145px;
       object-fit: cover;
       border-radius: 50%;
-      border: 3px solid rgba(245, 208, 97, 0.85);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
-      opacity: 0.92;
-      cursor: pointer;
+      border: 4px solid rgba(245, 208, 97, 0.92);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+      opacity: 0.95;
+      cursor: zoom-in;
       transition: opacity 0.2s ease, transform 0.2s ease;
       z-index: 120;
       background: #1e293b;
@@ -80,7 +80,7 @@
 
     .family-emblem:hover {
       opacity: 1;
-      transform: scale(1.04);
+      transform: scale(1.06);
     }
 
     .emblem-modal {
@@ -101,27 +101,30 @@
     }
 
     .emblem-modal img {
-      max-width: 90vw;
-      max-height: 90vh;
-      border-radius: 16px;
-      border: 3px solid #f5d061;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      width: min(92vw, 92vh, 860px);
+      height: min(92vw, 92vh, 860px);
+      object-fit: contain;
+      border-radius: 20px;
+      border: 4px solid #f5d061;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
     }
 
     header h1 {
-      margin: 0 0 0.15rem;
-      font-size: 1.45rem;
+      margin: 0;
+      font-size: 1.2rem;
+      display: inline;
     }
 
     header p {
-      margin: 0;
-      opacity: 0.92;
-      font-size: 0.9rem;
+      margin: 0 0.5rem 0 0;
+      opacity: 0.88;
+      font-size: 0.86rem;
+      display: inline;
     }
 
     .container {
       max-width: 960px;
-      margin: 1.2rem auto 3rem;
+      margin: 0.7rem auto 3rem;
       padding: 0 1rem;
     }
 
@@ -844,16 +847,21 @@
         padding-right: 0;
       }
       header {
-        margin-top: 18px;
+        margin-top: 8px;
+        padding: 0.4rem 0.6rem;
+        min-height: 48px;
       }
       .family-emblem {
-        width: 96px;
-        height: 96px;
-        right: 10px;
-        top: -18px;
+        width: 82px;
+        height: 82px;
+        right: 6px;
+        top: -8px;
       }
       header h1 {
-        font-size: 1.3rem;
+        font-size: 1.05rem;
+      }
+      header p {
+        font-size: 0.78rem;
       }
       .poster-wrap {
         width: 78px;
@@ -876,15 +884,13 @@
     <div class="header-inner">
       <div>
         <h1>🎬 רשימת סרטי קופרמנים</h1>
-        <p>קטלוג הצפייה המשפחתי – סרטים וסדרות לצפייה עתידית, פוסטרים והצבעות משפחתיות</p>
+        <p>קטלוג צפיה משפחתי</p>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <div id="statusBar" class="status-bar">
-      מצב מקומי: ההצבעות נשמרות בדפדפן שלך. לחיבור משותף לכל המשפחה, הדביקי את כתובת ה-Apps Script בקוד (<code>SCRIPT_URL</code>).
-    </div>
+    <div id="statusBar" class="status-bar" style="display: none;"></div>
 
     <div class="controls">
       <div class="controls-row">
@@ -1056,12 +1062,6 @@
           <div class="movie-summary"><strong>תקציר:</strong> מלחמה עתיקה בין שני גזעי רובוטים משני-צורה מגיעה לכדור הארץ.</div>
         </div>
       </div>
-        <div class="movie-body">
-          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%94%D7%9E%D7%95%D7%9E%D7%99%D7%94_(%D7%A1%D7%A8%D7%98,_1999)" target="_blank" rel="noopener">המומיה והמומיה חוזרת</a> – <span class="movie-en">The Mummy &amp; The Mummy Returns</span></div>
-          <div class="movie-meta"><strong>שנה:</strong> 1999–2001 | <strong>אורך:</strong> 124 / 130 דק' | <strong>במאי:</strong> סטיבן סומרס | <strong>ארץ:</strong> ארה"ב</div>
-          <div class="movie-cast"><strong>שחקנים בולטים:</strong> ברנדן פרייזר ('ג'ורג' מלך הג'ונגל'), רייצ'ל וייז ('האלמנה השחורה'), דוויין "דה רוק" ג'ונסון (מאווי ב'מואנה' / 'ג'ומנג'י' – מופיע ב'המומיה חוזרת').</div>
-          <div class="movie-summary"><strong>תקציר:</strong> הרפתקנים במצרים מעירים בטעות מומיה עתיקה ומקוללת ונאבקים לעצור אותה.</div>
-        </div>
       </div>
 
       <div class="movie-card" data-movie="פארק היורה" data-en="Jurassic Park (film)" data-audience="כולם" data-genres="מדע בדיוני,אקשן" data-suggested-by="לינדה">
@@ -2160,8 +2160,7 @@
           renderRatingWidgets();
           applySort();
           applyFilters();
-          statusBar.className = 'status-bar connected';
-          statusBar.textContent = 'מחובר ל-Google Sheets: הדירוגים, התגיות וההערות מסונכרנים בזמן אמת לכל המשפחה!';
+          if (statusBar) statusBar.style.display = 'none';
         }
       } catch (err) {
         statusBar.textContent = 'לא ניתן להתחבר ל-Google Sheets כרגע (מציג נתונים מקומיים).';
