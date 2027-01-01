@@ -37,37 +37,74 @@
     header {
       background: linear-gradient(135deg, #1e3a8a, #3b82f6);
       color: #fff;
-      padding: 0.85rem 1rem;
+      padding: 1.1rem 1rem;
       text-align: center;
       box-shadow: 0 2px 10px rgba(0,0,0,0.12);
       position: relative;
-      overflow: visible;
+      overflow: hidden;
+      min-height: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .header-inner {
       position: relative;
+      z-index: 2;
       max-width: 1120px;
+      width: 100%;
       margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 64px;
-      padding-right: 120px;
+      pointer-events: none;
     }
 
     .family-emblem {
       position: absolute;
-      right: 0;
+      right: 16px;
       top: 50%;
-      transform: translateY(-42%);
-      width: 118px;
-      height: 118px;
+      transform: translateY(-50%);
+      width: 240px;
+      height: 240px;
       object-fit: cover;
       border-radius: 50%;
+      border: none;
+      box-shadow: none;
+      opacity: 0.30;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 3;
+    }
+
+    .family-emblem:hover {
+      opacity: 0.55;
+      transform: translateY(-50%) scale(1.03);
+    }
+
+    .emblem-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.85);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      cursor: zoom-out;
+      backdrop-filter: blur(4px);
+    }
+
+    .emblem-modal.open {
+      display: flex;
+    }
+
+    .emblem-modal img {
+      max-width: 90vw;
+      max-height: 90vh;
+      border-radius: 16px;
       border: 3px solid #f5d061;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.35);
-      background: #1e293b;
-      z-index: 120;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
     }
 
     header h1 {
@@ -440,6 +477,132 @@
       background: #fff;
     }
 
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      width: 100%;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .controls-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .genre-badge {
+      display: inline-block;
+      margin-right: 0.35rem;
+      padding: 0.12rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      vertical-align: middle;
+      background: #e2e8f0;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+
+    .genre-badge.g-action { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
+    .genre-badge.g-scifi { background: #e0f2fe; color: #075985; border-color: #bae6fd; }
+    .genre-badge.g-fantasy { background: #ede9fe; color: #5b21b6; border-color: #ddd6fe; }
+    .genre-badge.g-comedy { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+    .genre-badge.g-horror { background: #1e293b; color: #f8fafc; border-color: #0f172a; }
+    .genre-badge.g-drama { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
+    .genre-badge.g-animation { background: #fce7f3; color: #9d174d; border-color: #fbcfe8; }
+
+    .avg-rating-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      margin-right: 0.5rem;
+      padding: 0.12rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: #fef9c3;
+      color: #854d0e;
+      border: 1px solid #fde047;
+      vertical-align: middle;
+    }
+
+    .ratings-section {
+      margin-top: 0.55rem;
+      padding-top: 0.5rem;
+      border-top: 1px dashed #e2e8f0;
+    }
+
+    .ratings-toggle-btn {
+      background: #fffbeb;
+      border: 1px solid #fde047;
+      color: #854d0e;
+      border-radius: 999px;
+      padding: 0.22rem 0.65rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .ratings-toggle-btn:hover {
+      background: #fef08a;
+    }
+
+    .ratings-panel {
+      display: none;
+      flex-wrap: wrap;
+      gap: 0.55rem 0.9rem;
+      margin-top: 0.5rem;
+      padding: 0.55rem 0.7rem;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }
+
+    .ratings-panel.open {
+      display: flex;
+    }
+
+    .voter-rating-item {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.82rem;
+      color: #334155;
+    }
+
+    .voter-rating-name {
+      font-weight: 700;
+      min-width: 36px;
+    }
+
+    .stars-wrap {
+      display: inline-flex;
+      direction: ltr;
+    }
+
+    .star-btn {
+      background: none;
+      border: none;
+      padding: 0 1px;
+      font-size: 1rem;
+      cursor: pointer;
+      color: #cbd5e1;
+      line-height: 1;
+      transition: transform 0.1s ease, color 0.1s ease;
+    }
+
+    .star-btn.filled {
+      color: #eab308;
+    }
+
+    .star-btn:hover {
+      transform: scale(1.18);
+    }
+
     .footer {
       text-align: center;
       color: var(--muted);
@@ -450,12 +613,13 @@
 
     @media (max-width: 600px) {
       .header-inner {
-        padding-right: 84px;
+        padding-right: 0;
       }
       .family-emblem {
-        width: 82px;
-        height: 82px;
-        transform: translateY(-45%);
+        width: 150px;
+        height: 150px;
+        right: -12px;
+        transform: translateY(-50%);
       }
       header h1 {
         font-size: 1.3rem;
@@ -477,8 +641,8 @@
 </head>
 <body>
   <header>
+    <img src="emblem.jpg" alt="סמל משפחת קופרמן" class="family-emblem" id="emblemTrigger" title="לחצו להגדלת הסמל" />
     <div class="header-inner">
-      <img src="emblem.jpg" alt="סמל משפחת קופרמן" class="family-emblem" />
       <div>
         <h1>🎬 רשימת סרטי קופרמנים</h1>
         <p>קטלוג הצפייה המשפחתי – סרטים וסדרות לצפייה עתידית, פוסטרים והצבעות משפחתיות</p>
@@ -492,20 +656,31 @@
     </div>
 
     <div class="controls">
-      <input type="text" id="searchInput" placeholder="חיפוש לפי שם סרט, שחקן, במאי או תקציר..." />
-      <button type="button" class="filter-btn" id="filterVotedBtn">רק סרטים עם הצבעות</button>
-      <button type="button" class="filter-btn audience-filter" data-audience="טלי">טלי</button>
-      <button type="button" class="filter-btn audience-filter" data-audience="הילה">הילה</button>
-      <button type="button" class="filter-btn audience-filter" data-audience="אדם">אדם</button>
-
+      <div class="controls-row">
+        <input type="text" id="searchInput" placeholder="חיפוש לפי שם סרט, שחקן, במאי או תקציר..." />
+        <button type="button" class="filter-btn" id="filterVotedBtn">רק סרטים עם הצבעות</button>
+        <button type="button" class="filter-btn audience-filter" data-audience="טלי">טלי</button>
+        <button type="button" class="filter-btn audience-filter" data-audience="הילה">הילה</button>
+        <button type="button" class="filter-btn audience-filter" data-audience="אדם">אדם</button>
+        <button type="button" class="filter-btn active" id="sortRatingBtn" title="מיון אוטומטי לפי ממוצע כוכבים">⭐ ממוין לפי דירוג</button>
+      </div>
+      <div class="controls-row genres-row">
+        <span class="controls-label">ז'אנר:</span>
+        <button type="button" class="filter-btn genre-filter" data-genre="אקשן">אקשן</button>
+        <button type="button" class="filter-btn genre-filter" data-genre="מדע בדיוני">מדע בדיוני</button>
+        <button type="button" class="filter-btn genre-filter" data-genre="פנטזיה">פנטזיה</button>
+        <button type="button" class="filter-btn genre-filter" data-genre="קומדיה">קומדיה</button>
+        <button type="button" class="filter-btn genre-filter" data-genre="אימה ומותחן">אימה ומותחן</button>
+        <button type="button" class="filter-btn genre-filter" data-genre="דרמה ומוזיקה">דרמה ומוזיקה</button>
+        <button type="button" class="filter-btn genre-filter" data-genre="אנימציה">אנימציה</button>
+      </div>
     </div>
 
     <div id="catalog">
       <h2 class="section-title">🍿 חלק 1: סרטים וסדרות שעוד לא ראינו</h2>
+      <div id="unseenList" class="movies-list">
 
-      <h3 class="genre-title">🚀 אקשן, מדע בדיוני ופנטזיה</h3>
-
-      <div class="movie-card" data-movie="בלייד ראנר" data-en="Blade Runner" data-audience="טלי ואדם">
+      <div class="movie-card" data-movie="בלייד ראנר" data-en="Blade Runner" data-audience="טלי ואדם" data-genres="מדע בדיוני,אקשן">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>בלייד ראנר</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%91%D7%9C%D7%99%D7%99%D7%93_%D7%A8%D7%90%D7%A0%D7%A8" target="_blank" rel="noopener">בלייד ראנר</a> – <span class="movie-en">Blade Runner</span></div>
@@ -515,7 +690,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="זיכרון גורלי" data-en="Total Recall (1990 film)" data-audience="טלי ואדם">
+      <div class="movie-card" data-movie="זיכרון גורלי" data-en="Total Recall (1990 film)" data-audience="טלי ואדם" data-genres="מדע בדיוני,אקשן">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>זיכרון גורלי</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%96%D7%99%D7%9B%D7%A8%D7%95%D7%9F_%D7%92%D7%95%D7%A8%D7%9C%D7%99_(%D7%A1%D7%A8%D7%98,_1990)" target="_blank" rel="noopener">זיכרון גורלי</a> – <span class="movie-en">Total Recall</span></div>
@@ -525,7 +700,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="רובוקופ" data-en="RoboCop" data-audience="כולם">
+      <div class="movie-card" data-movie="רובוקופ" data-en="RoboCop" data-audience="כולם" data-genres="מדע בדיוני,אקשן">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>רובוקופ</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%A8%D7%95%D7%91%D7%95%D7%A7%D7%95%D7%A4" target="_blank" rel="noopener">רובוקופ</a> – <span class="movie-en">RoboCop</span></div>
@@ -535,7 +710,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="המספריים של אדוארד" data-en="Edward Scissorhands" data-audience="אדם">
+      <div class="movie-card" data-movie="המספריים של אדוארד" data-en="Edward Scissorhands" data-audience="אדם" data-genres="פנטזיה,דרמה ומוזיקה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>המספריים של אדוארד</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%94%D7%9E%D7%A1%D7%A4%D7%A8%D7%99%D7%99%D7%9D_%D7%A9%D7%9C_%D7%90%D7%93%D7%95%D7%90%D7%A8%D7%93" target="_blank" rel="noopener">המספריים של אדוארד</a> – <span class="movie-en">Edward Scissorhands</span></div>
@@ -545,7 +720,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="דיק טרייסי" data-en="Dick Tracy" data-audience="הורים לבדוק">
+      <div class="movie-card" data-movie="דיק טרייסי" data-en="Dick Tracy" data-audience="הורים לבדוק" data-genres="אקשן">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>דיק טרייסי</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%93%D7%99%D7%A7_%D7%98%D7%A8%D7%99%D7%99%D7%A1%D7%99_(%D7%A1%D7%A8%D7%98)" target="_blank" rel="noopener">דיק טרייסי</a> – <span class="movie-en">Dick Tracy</span></div>
@@ -555,7 +730,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="ליידי נץ" data-en="Ladyhawke (film)" data-audience="כולם">
+      <div class="movie-card" data-movie="ליידי נץ" data-en="Ladyhawke (film)" data-audience="כולם" data-genres="פנטזיה,אקשן">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>ליידי נץ</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9C%D7%99%D7%99%D7%93%D7%99_%D7%A0%D7%A5" target="_blank" rel="noopener">ליידי נץ</a> – <span class="movie-en">Ladyhawke</span></div>
@@ -565,7 +740,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="נשר הברזל" data-en="Iron Eagle" data-audience="הורים לבדוק">
+      <div class="movie-card" data-movie="נשר הברזל" data-en="Iron Eagle" data-audience="הורים לבדוק" data-genres="אקשן">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>נשר הברזל</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%A0%D7%A9%D7%A8_%D7%94%D7%91%D7%A8%D7%96%D7%9C" target="_blank" rel="noopener">נשר הברזל</a> – <span class="movie-en">Iron Eagle</span></div>
@@ -575,7 +750,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="משחקי מלחמה" data-en="WarGames" data-audience="טלי ואדם">
+      <div class="movie-card" data-movie="משחקי מלחמה" data-en="WarGames" data-audience="טלי ואדם" data-genres="מדע בדיוני,אימה ומותחן">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>משחקי מלחמה</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9E%D7%A9%D7%97%D7%A7%D7%99_%D7%9E%D7%9C%D7%97%D7%9E%D7%94" target="_blank" rel="noopener">משחקי מלחמה</a> – <span class="movie-en">WarGames</span></div>
@@ -585,7 +760,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="איש המאתיים" data-en="Bicentennial Man" data-audience="כולם">
+      <div class="movie-card" data-movie="איש המאתיים" data-en="Bicentennial Man" data-audience="כולם" data-genres="מדע בדיוני,דרמה ומוזיקה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>איש המאתיים</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%90%D7%99%D7%A9_%D7%94%D7%9E%D7%90%D7%AA%D7%99%D7%99%D7%9D" target="_blank" rel="noopener">איש המאתיים</a> – <span class="movie-en">Bicentennial Man</span></div>
@@ -595,7 +770,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="שלושת המוסקיטרים" data-en="The Three Musketeers (1993 film)" data-audience="כולם">
+      <div class="movie-card" data-movie="שלושת המוסקיטרים" data-en="The Three Musketeers (1993 film)" data-audience="כולם" data-genres="אקשן,פנטזיה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>שלושת המוסקיטרים</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%A9%D7%9C%D7%95%D7%A9%D7%AA_%D7%94%D7%9E%D7%95%D7%A1%D7%A7%D7%98%D7%A8%D7%99%D7%9D_(%D7%A1%D7%A8%D7%98,_1993)" target="_blank" rel="noopener">שלושת המוסקיטרים</a> – <span class="movie-en">The Three Musketeers</span></div>
@@ -605,7 +780,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="רמבו: משחק הדמים" data-en="First Blood" data-audience="הורים לבדוק">
+      <div class="movie-card" data-movie="רמבו: משחק הדמים" data-en="First Blood" data-audience="הורים לבדוק" data-genres="אקשן">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>רמבו</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9E%D7%A9%D7%97%D7%A7_%D7%94%D7%93%D7%9E%D7%99%D7%9D" target="_blank" rel="noopener">רמבו: משחק הדמים</a> – <span class="movie-en">First Blood</span></div>
@@ -615,7 +790,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="ג'יימס בונד" data-en="James Bond" data-audience="טלי">
+      <div class="movie-card" data-movie="ג'יימס בונד" data-en="James Bond" data-audience="טלי" data-genres="אקשן">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>ג'יימס בונד</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%92%27%D7%99%D7%99%D7%9E%D7%A1_%D7%91%D7%95%D7%A0%D7%93_(%D7%A1%D7%93%D7%A8%D7%AA_%D7%A1%D7%A8%D7%98%D7%99%D7%9D)" target="_blank" rel="noopener">ג'יימס בונד</a> – <span class="movie-en">James Bond</span></div>
@@ -625,7 +800,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="אויב המדינה" data-en="Enemy of the State (film)" data-audience="טלי ואדם">
+      <div class="movie-card" data-movie="אויב המדינה" data-en="Enemy of the State (film)" data-audience="טלי ואדם" data-genres="אקשן,אימה ומותחן">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>אויב המדינה</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%90%D7%95%D7%99%D7%91_%D7%94%D7%9E%D7%93%D7%99%D7%A0%D7%94" target="_blank" rel="noopener">אויב המדינה</a> – <span class="movie-en">Enemy of the State</span></div>
@@ -635,7 +810,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="רובוטריקים" data-en="Transformers (2007 film)" data-audience="כולם">
+      <div class="movie-card" data-movie="רובוטריקים" data-en="Transformers (2007 film)" data-audience="כולם" data-genres="מדע בדיוני,אקשן">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>רובוטריקים</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%A8%D7%95%D7%91%D7%95%D7%98%D7%A8%D7%99%D7%A7%D7%99%D7%9D_(%D7%A1%D7%A8%D7%98)" target="_blank" rel="noopener">רובוטריקים</a> – <span class="movie-en">Transformers</span></div>
@@ -645,7 +820,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="המומיה והמומיה חוזרת" data-en="The Mummy (1999 film)" data-audience="כולם">
+      <div class="movie-card" data-movie="המומיה והמומיה חוזרת" data-en="The Mummy (1999 film)" data-audience="כולם" data-genres="אקשן,פנטזיה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>המומיה</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%94%D7%9E%D7%95%D7%9E%D7%99%D7%94_(%D7%A1%D7%A8%D7%98,_1999)" target="_blank" rel="noopener">המומיה והמומיה חוזרת</a> – <span class="movie-en">The Mummy &amp; The Mummy Returns</span></div>
@@ -655,7 +830,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="פארק היורה" data-en="Jurassic Park (film)" data-audience="כולם">
+      <div class="movie-card" data-movie="פארק היורה" data-en="Jurassic Park (film)" data-audience="כולם" data-genres="מדע בדיוני,אקשן">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>פארק היורה</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%A4%D7%90%D7%A8%D7%A7_%D7%94%D7%99%D7%95%D7%A8%D7%94_(%D7%A1%D7%A8%D7%98)" target="_blank" rel="noopener">פארק היורה</a> – <span class="movie-en">Jurassic Park</span></div>
@@ -665,7 +840,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="צורת המים" data-en="The Shape of Water" data-audience="הורים לבדוק">
+      <div class="movie-card" data-movie="צורת המים" data-en="The Shape of Water" data-audience="הורים לבדוק" data-genres="פנטזיה,דרמה ומוזיקה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>צורת המים</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%A6%D7%95%D7%A8%D7%AA_%D7%94%D7%9E%D7%99%D7%9D" target="_blank" rel="noopener">צורת המים</a> – <span class="movie-en">The Shape of Water</span></div>
@@ -675,7 +850,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="כנס העתידנים" data-en="The Congress (2013 film)" data-audience="הורים לבדוק">
+      <div class="movie-card" data-movie="כנס העתידנים" data-en="The Congress (2013 film)" data-audience="הורים לבדוק" data-genres="מדע בדיוני,דרמה ומוזיקה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>כנס העתידנים</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9B%D7%A0%D7%A1_%D7%94%D7%A2%D7%AA%D7%99%D7%93%D7%A0%D7%99%D7%9D" target="_blank" rel="noopener">כנס העתידנים</a> – <span class="movie-en">The Congress</span></div>
@@ -685,7 +860,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="הבית עם השעון על החומות" data-en="The House with a Clock in Its Walls" data-audience="כולם">
+      <div class="movie-card" data-movie="הבית עם השעון על החומות" data-en="The House with a Clock in Its Walls" data-audience="כולם" data-genres="פנטזיה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>הבית עם השעון על החומות</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://www.imdb.com/title/tt2119543/" target="_blank" rel="noopener">הבית עם השעון על החומות</a> – <span class="movie-en">The House with a Clock in Its Walls</span></div>
@@ -695,7 +870,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="תקלה מופלאה" data-en="Short Circuit (1986 film)" data-audience="הילה">
+      <div class="movie-card" data-movie="תקלה מופלאה" data-en="Short Circuit (1986 film)" data-audience="הילה" data-genres="מדע בדיוני,קומדיה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>תקלה מופלאה</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%AA%D7%A7%D7%9C%D7%94_%D7%9E%D7%95%D7%A4%D7%9C%D7%90%D7%94" target="_blank" rel="noopener">תקלה מופלאה</a> – <span class="movie-en">Short Circuit</span></div>
@@ -705,7 +880,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="24" data-en="24 (TV series)" data-audience="טלי ואדם">
+      <div class="movie-card" data-movie="24" data-en="24 (TV series)" data-audience="טלי ואדם" data-genres="אקשן,אימה ומותחן">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">📺</span>24</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/24_(%D7%A1%D7%93%D7%A8%D7%AA_%D7%98%D7%9C%D7%95%D7%95%D7%99%D7%96%D7%99%D7%94)" target="_blank" rel="noopener">24</a> – <span class="movie-en">24</span></div>
@@ -715,7 +890,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="בטלסטאר גלקטיקה" data-en="Battlestar Galactica (2004 TV series)" data-audience="טלי ואדם">
+      <div class="movie-card" data-movie="בטלסטאר גלקטיקה" data-en="Battlestar Galactica (2004 TV series)" data-audience="טלי ואדם" data-genres="מדע בדיוני,אקשן">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">📺</span>בטלסטאר גלקטיקה</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%91%D7%98%D7%9C%D7%A1%D7%98%D7%90%D7%A8_%D7%92%D7%9C%D7%A7%D7%98%D7%99%D7%A7%D7%94" target="_blank" rel="noopener">בטלסטאר גלקטיקה</a> – <span class="movie-en">Battlestar Galactica</span></div>
@@ -725,9 +900,7 @@
         </div>
       </div>
 
-      <h3 class="genre-title">😂 קומדיה</h3>
-
-      <div class="movie-card" data-movie="ג'אמפינג ג'ק פלאש" data-en="Jumpin' Jack Flash (film)" data-audience="טלי ואדם">
+      <div class="movie-card" data-movie="ג'אמפינג ג'ק פלאש" data-en="Jumpin' Jack Flash (film)" data-audience="טלי ואדם" data-genres="קומדיה,אקשן">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>ג'אמפינג ג'ק פלאש</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%92%27%D7%90%D7%9E%D7%A4%D7%99%D7%A0%D7%92_%D7%92%27%D7%A7_%D7%A4%D7%9C%D7%90%D7%A9" target="_blank" rel="noopener">ג'אמפינג ג'ק פלאש</a> – <span class="movie-en">Jumpin' Jack Flash</span></div>
@@ -737,7 +910,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="מיליונים" data-en="Millions (2004 film)" data-audience="כולם">
+      <div class="movie-card" data-movie="מיליונים" data-en="Millions (2004 film)" data-audience="כולם" data-genres="קומדיה,דרמה ומוזיקה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>מיליונים</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9E%D7%99%D7%9C%D7%99%D7%95%D7%A0%D7%99%D7%9D" target="_blank" rel="noopener">מיליונים</a> – <span class="movie-en">Millions</span></div>
@@ -747,7 +920,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="לכשכש בכלב" data-en="Wag the Dog" data-audience="טלי ואדם">
+      <div class="movie-card" data-movie="לכשכש בכלב" data-en="Wag the Dog" data-audience="טלי ואדם" data-genres="קומדיה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>לכשכש בכלב</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9C%D7%9B%D7%A9%D7%9B%D7%A9_%D7%91%D7%9B%D7%9C%D7%91" target="_blank" rel="noopener">לכשכש בכלב</a> – <span class="movie-en">Wag the Dog</span></div>
@@ -757,7 +930,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="טיפשים בלי הפסקה" data-en="Dumb and Dumber" data-audience="טלי ואדם">
+      <div class="movie-card" data-movie="טיפשים בלי הפסקה" data-en="Dumb and Dumber" data-audience="טלי ואדם" data-genres="קומדיה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>טיפשים בלי הפסקה</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%98%D7%99%D7%A4%D7%A9%D7%99%D7%9D_%D7%91%D7%9C%D7%99_%D7%94%D7%A4%D7%A1%D7%A7%D7%94" target="_blank" rel="noopener">טיפשים בלי הפסקה</a> – <span class="movie-en">Dumb and Dumber</span></div>
@@ -767,7 +940,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="מסע הכזבים של ביל וטד" data-en="Bill & Ted's Bogus Journey" data-audience="כולם">
+      <div class="movie-card" data-movie="מסע הכזבים של ביל וטד" data-en="Bill & Ted's Bogus Journey" data-audience="כולם" data-genres="קומדיה,מדע בדיוני">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>ביל וטד</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9E%D7%A1%D7%A2_%D7%94%D7%9B%D7%96%D7%91%D7%99%D7%9D_%D7%A9%D7%9C_%D7%91%D7%99%D7%9C_%D7%95%D7%98%D7%93" target="_blank" rel="noopener">מסע הכזבים של ביל וטד</a> – <span class="movie-en">Bill &amp; Ted's Bogus Journey</span></div>
@@ -777,7 +950,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="עולמו של ויין" data-en="Wayne's World (film)" data-audience="טלי ואדם">
+      <div class="movie-card" data-movie="עולמו של ויין" data-en="Wayne's World (film)" data-audience="טלי ואדם" data-genres="קומדיה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>עולמו של ויין</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%A2%D7%95%D7%9C%D7%9E%D7%95_%D7%A9%D7%9C_%D7%95%D7%99%D7%99%D7%9F" target="_blank" rel="noopener">עולמו של ויין</a> – <span class="movie-en">Wayne's World</span></div>
@@ -787,7 +960,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="השוטר מבוורלי הילס" data-en="Beverly Hills Cop" data-audience="טלי ואדם">
+      <div class="movie-card" data-movie="השוטר מבוורלי הילס" data-en="Beverly Hills Cop" data-audience="טלי ואדם" data-genres="קומדיה,אקשן">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>השוטר מבוורלי הילס</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%94%D7%A9%D7%95%D7%98%D7%A8_%D7%9E%D7%91%D7%95%D7%95%D7%A8%D7%9C%D7%99_%D7%94%D7%99%D7%9C%D7%A1" target="_blank" rel="noopener">השוטר מבוורלי הילס</a> – <span class="movie-en">Beverly Hills Cop</span></div>
@@ -797,7 +970,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="גבר מי שמטפלת" data-en="The Pacifier" data-audience="כולם">
+      <div class="movie-card" data-movie="גבר מי שמטפלת" data-en="The Pacifier" data-audience="כולם" data-genres="קומדיה,אקשן">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>גבר מי שמטפלת</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%92%D7%91%D7%A8_%D7%9E%D7%99_%D7%A9%D7%9E%D7%98%D7%A4%D7%9C%D7%AA" target="_blank" rel="noopener">גבר מי שמטפלת</a> – <span class="movie-en">The Pacifier</span></div>
@@ -807,7 +980,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="האחים סופר מריו" data-en="The Super Mario Bros. Movie" data-audience="הורים לבדוק">
+      <div class="movie-card" data-movie="האחים סופר מריו" data-en="The Super Mario Bros. Movie" data-audience="הורים לבדוק" data-genres="קומדיה,פנטזיה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>האחים סופר מריו</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%94%D7%90%D7%97%D7%99%D7%9D_%D7%A1%D7%95%D7%A4%D7%A8_%D7%9E%D7%A8%D7%99%D7%95_(%D7%A1%D7%A8%D7%98)" target="_blank" rel="noopener">האחים סופר מריו</a> – <span class="movie-en">Super Mario Bros. / The Super Mario Bros. Movie</span></div>
@@ -817,7 +990,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="דוגמה" data-en="Dogma (film)" data-audience="טלי ואדם">
+      <div class="movie-card" data-movie="דוגמה" data-en="Dogma (film)" data-audience="טלי ואדם" data-genres="קומדיה,פנטזיה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>דוגמה</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%93%D7%95%D7%92%D7%9E%D7%94_(%D7%A1%D7%A8%D7%98)" target="_blank" rel="noopener">דוגמה</a> – <span class="movie-en">Dogma</span></div>
@@ -827,7 +1000,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="דוקטור דוליטל" data-en="Dr. Dolittle (1998 film)" data-audience="כולם">
+      <div class="movie-card" data-movie="דוקטור דוליטל" data-en="Dr. Dolittle (1998 film)" data-audience="כולם" data-genres="קומדיה,פנטזיה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>דוקטור דוליטל</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%93%D7%95%D7%A7%D7%98%D7%95%D7%A8_%D7%93%D7%95%D7%9C%D7%99%D7%98%D7%9C_(%D7%A1%D7%A8%D7%98,_1998)" target="_blank" rel="noopener">דוקטור דוליטל</a> – <span class="movie-en">Dr. Dolittle</span></div>
@@ -837,7 +1010,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="הנשים של ד&quot;ר טי" data-en="Dr. T &amp; the Women" data-audience="הורים לבדוק">
+      <div class="movie-card" data-movie="הנשים של ד&quot;ר טי" data-en="Dr. T &amp; the Women" data-audience="הורים לבדוק" data-genres="קומדיה,דרמה ומוזיקה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>הנשים של ד"ר טי</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%94%D7%A0%D7%A9%D7%99%D7%9D_%D7%A9%D7%9C_%D7%93%22%D7%A8_%D7%98%D7%99" target="_blank" rel="noopener">הנשים של ד"ר טי</a> – <span class="movie-en">Dr. T &amp; the Women</span></div>
@@ -847,9 +1020,7 @@
         </div>
       </div>
 
-      <h3 class="genre-title">😱 אימה ומותחן</h3>
-
-      <div class="movie-card" data-movie="הנוסע השמיני" data-en="Alien (film)" data-audience="טלי ואדם">
+      <div class="movie-card" data-movie="הנוסע השמיני" data-en="Alien (film)" data-audience="טלי ואדם" data-genres="אימה ומותחן,מדע בדיוני">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>הנוסע השמיני</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%94%D7%90%D7%9C%D7%99%D7%99%D7%9F_(%D7%A1%D7%A8%D7%98)" target="_blank" rel="noopener">הנוסע השמיני</a> – <span class="movie-en">Alien</span></div>
@@ -859,7 +1030,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="מלתעות" data-en="Jaws (film)" data-audience="טלי ואדם">
+      <div class="movie-card" data-movie="מלתעות" data-en="Jaws (film)" data-audience="טלי ואדם" data-genres="אימה ומותחן">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>מלתעות</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9E%D7%9C%D7%AA%D7%A2%D7%95%D7%AA_(%D7%A1%D7%A8%D7%98)" target="_blank" rel="noopener">מלתעות</a> – <span class="movie-en">Jaws</span></div>
@@ -869,7 +1040,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="חנות קטנה ומטריפה" data-en="Little Shop of Horrors (1986 film)" data-audience="טלי ואדם">
+      <div class="movie-card" data-movie="חנות קטנה ומטריפה" data-en="Little Shop of Horrors (1986 film)" data-audience="טלי ואדם" data-genres="אימה ומותחן,קומדיה,דרמה ומוזיקה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>חנות קטנה ומטריפה</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%97%D7%A0%D7%95%D7%AA_%D7%A7%D7%98%D7%A0%D7%94_%D7%95%D7%9E%D7%98%D7%A8%D7%99%D7%A4%D7%94_(%D7%A1%D7%A8%D7%98,_1986)" target="_blank" rel="noopener">חנות קטנה ומטריפה</a> – <span class="movie-en">Little Shop of Horrors</span></div>
@@ -879,7 +1050,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="צבא האופל" data-en="Army of Darkness" data-audience="טלי ואדם">
+      <div class="movie-card" data-movie="צבא האופל" data-en="Army of Darkness" data-audience="טלי ואדם" data-genres="אימה ומותחן,פנטזיה,קומדיה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>צבא האופל</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%A6%D7%91%D7%90_%D7%94%D7%90%D7%95%D7%A4%D7%9C" target="_blank" rel="noopener">צבא האופל</a> – <span class="movie-en">Army of Darkness</span></div>
@@ -889,7 +1060,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="דרקולה" data-en="Bram Stoker's Dracula (1992 film)" data-audience="טלי ואדם">
+      <div class="movie-card" data-movie="דרקולה" data-en="Bram Stoker's Dracula (1992 film)" data-audience="טלי ואדם" data-genres="אימה ומותחן,פנטזיה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>דרקולה</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%93%D7%A8%D7%A7%D7%95%D7%9C%D7%94_(%D7%A1%D7%A8%D7%98,_1992)" target="_blank" rel="noopener">דרקולה</a> – <span class="movie-en">Bram Stoker's Dracula</span></div>
@@ -899,7 +1070,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="אושן 11" data-en="Ocean's Eleven" data-audience="טלי ואדם">
+      <div class="movie-card" data-movie="אושן 11" data-en="Ocean's Eleven" data-audience="טלי ואדם" data-genres="אימה ומותחן,אקשן">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>אושן 11</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%90%D7%95%D7%A9%D7%9F_11" target="_blank" rel="noopener">אושן 11</a> – <span class="movie-en">Ocean's Eleven</span></div>
@@ -909,7 +1080,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="הטיסה" data-en="Flightplan" data-audience="טלי ואדם">
+      <div class="movie-card" data-movie="הטיסה" data-en="Flightplan" data-audience="טלי ואדם" data-genres="אימה ומותחן">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>הטיסה</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%94%D7%98%D7%99%D7%A1%D7%94_(%D7%A1%D7%A8%D7%98,_2005)" target="_blank" rel="noopener">הטיסה</a> – <span class="movie-en">Flightplan</span></div>
@@ -919,9 +1090,7 @@
         </div>
       </div>
 
-      <h3 class="genre-title">🎭 דרמה, מוזיקה ופנטזיה</h3>
-
-      <div class="movie-card" data-movie="חומות של תקווה" data-en="The Shawshank Redemption" data-audience="טלי ואדם">
+      <div class="movie-card" data-movie="חומות של תקווה" data-en="The Shawshank Redemption" data-audience="טלי ואדם" data-genres="דרמה ומוזיקה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>חומות של תקווה</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%97%D7%95%D7%9E%D7%95%D7%AA_%D7%A9%D7%9C_%D7%AA%D7%A7%D7%95%D7%95%D7%94" target="_blank" rel="noopener">חומות של תקווה</a> – <span class="movie-en">The Shawshank Redemption</span></div>
@@ -931,7 +1100,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="אני והחבר'ה" data-en="Stand by Me (film)" data-audience="טלי ואדם">
+      <div class="movie-card" data-movie="אני והחבר'ה" data-en="Stand by Me (film)" data-audience="טלי ואדם" data-genres="דרמה ומוזיקה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>אני והחבר'ה</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%90%D7%A0%D7%99_%D7%95%D7%94%D7%97%D7%91%D7%A8%27%D7%94" target="_blank" rel="noopener">אני והחבר'ה</a> – <span class="movie-en">Stand by Me</span></div>
@@ -941,7 +1110,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="כביש 60" data-en="Interstate 60" data-audience="טלי ואדם">
+      <div class="movie-card" data-movie="כביש 60" data-en="Interstate 60" data-audience="טלי ואדם" data-genres="דרמה ומוזיקה,פנטזיה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>כביש 60</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9B%D7%91%D7%99%D7%A9_60_(%D7%A1%D7%A8%D7%98)" target="_blank" rel="noopener">כביש 60</a> – <span class="movie-en">Interstate 60</span></div>
@@ -951,7 +1120,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="רדיו חזק" data-en="Pump Up the Volume (film)" data-audience="טלי ואדם">
+      <div class="movie-card" data-movie="רדיו חזק" data-en="Pump Up the Volume (film)" data-audience="טלי ואדם" data-genres="דרמה ומוזיקה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>רדיו חזק</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%A8%D7%93%D7%99%D7%95_%D7%97%D7%96%D7%A7" target="_blank" rel="noopener">רדיו חזק</a> – <span class="movie-en">Pump Up the Volume</span></div>
@@ -961,7 +1130,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="ווירד: סיפורו של אל ינקוביק" data-en="Weird: The Al Yankovic Story" data-audience="טלי ואדם">
+      <div class="movie-card" data-movie="ווירד: סיפורו של אל ינקוביק" data-en="Weird: The Al Yankovic Story" data-audience="טלי ואדם" data-genres="דרמה ומוזיקה,קומדיה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>ווירד אל</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%95%D7%95%D7%99%D7%A8%D7%93:_%D7%A1%D7%99%D7%A4%D7%95%D7%A8%D7%95_%D7%A9%D7%9C_%D7%90%D7%9C_%D7%99%D7%A0%D7%A7%D7%95%D7%91%D7%99%D7%A7" target="_blank" rel="noopener">ווירד: סיפורו של אל ינקוביק</a> – <span class="movie-en">Weird: The Al Yankovic Story</span></div>
@@ -971,7 +1140,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="רפסודיה בוהמית" data-en="Bohemian Rhapsody (film)" data-audience="הורים לבדוק">
+      <div class="movie-card" data-movie="רפסודיה בוהמית" data-en="Bohemian Rhapsody (film)" data-audience="הורים לבדוק" data-genres="דרמה ומוזיקה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>רפסודיה בוהמית</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%A8%D7%A4%D7%A1%D7%95%D7%93%D7%99%D7%94_%D7%91%D7%95%D7%94%D7%9E%D7%99%D7%AA_(%D7%A1%D7%A8%D7%98)" target="_blank" rel="noopener">רפסודיה בוהמית</a> – <span class="movie-en">Bohemian Rhapsody</span></div>
@@ -981,7 +1150,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="האחים בלוז" data-en="The Blues Brothers (film)" data-audience="כולם">
+      <div class="movie-card" data-movie="האחים בלוז" data-en="The Blues Brothers (film)" data-audience="כולם" data-genres="דרמה ומוזיקה,קומדיה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>האחים בלוז</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%94%D7%90%D7%97%D7%99%D7%9D_%D7%91%D7%9C%D7%95%D7%96_(%D7%A1%D7%A8%D7%98)" target="_blank" rel="noopener">האחים בלוז</a> – <span class="movie-en">The Blues Brothers</span></div>
@@ -991,7 +1160,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="עיר של מלאכים" data-en="City of Angels (film)" data-audience="טלי">
+      <div class="movie-card" data-movie="עיר של מלאכים" data-en="City of Angels (film)" data-audience="טלי" data-genres="דרמה ומוזיקה,פנטזיה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>עיר של מלאכים</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%A2%D7%99%D7%A8_%D7%A9%D7%9C_%D7%9E%D7%9C%D7%90%D7%9B%D7%99%D7%9D_(%D7%A1%D7%A8%D7%98)" target="_blank" rel="noopener">עיר של מלאכים</a> – <span class="movie-en">City of Angels</span></div>
@@ -1001,7 +1170,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="כוכב נולד" data-en="A Star Is Born (2018 film)" data-audience="טלי">
+      <div class="movie-card" data-movie="כוכב נולד" data-en="A Star Is Born (2018 film)" data-audience="טלי" data-genres="דרמה ומוזיקה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>כוכב נולד</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9B%D7%95%D7%9B%D7%91_%D7%A0%D7%95%D7%9C%D7%93_(%D7%A1%D7%A8%D7%98,_2018)" target="_blank" rel="noopener">כוכב נולד</a> – <span class="movie-en">A Star Is Born (גרסת 2018 וגרסאות קלאסיות)</span></div>
@@ -1011,7 +1180,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="מייקל" data-en="Michael (1996 film)" data-audience="כולם">
+      <div class="movie-card" data-movie="מייקל" data-en="Michael (1996 film)" data-audience="כולם" data-genres="דרמה ומוזיקה,פנטזיה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>מייקל</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9E%D7%99%D7%99%D7%9B%D7%9C_(%D7%A1%D7%A8%D7%98,_1996)" target="_blank" rel="noopener">מייקל</a> – <span class="movie-en">Michael</span></div>
@@ -1021,7 +1190,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="לגעת ביופי" data-en="Bright Star (film)" data-audience="הורים לבדוק">
+      <div class="movie-card" data-movie="לגעת ביופי" data-en="Bright Star (film)" data-audience="הורים לבדוק" data-genres="דרמה ומוזיקה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>לגעת ביופי</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9C%D7%92%D7%A2%D7%AA_%D7%91%D7%99%D7%95%D7%A4%D7%99" target="_blank" rel="noopener">לגעת ביופי</a> – <span class="movie-en">Bright Star</span></div>
@@ -1031,9 +1200,7 @@
         </div>
       </div>
 
-      <h3 class="genre-title">🎨 אנימציה</h3>
-
-      <div class="movie-card" data-movie="הנסיכה מונונוקי" data-en="Princess Mononoke" data-audience="טלי ואדם">
+      <div class="movie-card" data-movie="הנסיכה מונונוקי" data-en="Princess Mononoke" data-audience="טלי ואדם" data-genres="אנימציה,פנטזיה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>הנסיכה מונונוקי</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%94%D7%A0%D7%A1%D7%99%D7%9B%D7%94_%D7%9E%D7%95%D7%A0%D7%95%D7%A0%D7%95%D7%A7%D7%99" target="_blank" rel="noopener">הנסיכה מונונוקי</a> – <span class="movie-en">Princess Mononoke</span></div>
@@ -1043,7 +1210,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="ואלס עם בשיר" data-en="Waltz with Bashir" data-audience="טלי ואדם">
+      <div class="movie-card" data-movie="ואלס עם בשיר" data-en="Waltz with Bashir" data-audience="טלי ואדם" data-genres="אנימציה,דרמה ומוזיקה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>ואלס עם בשיר</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%95%D7%90%D7%9C%D7%A1_%D7%A2%D7%9D_%D7%91%D7%90%D7%A9%D7%99%D7%A8" target="_blank" rel="noopener">ואלס עם בשיר</a> – <span class="movie-en">Waltz with Bashir</span></div>
@@ -1053,7 +1220,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="גבעת ווטרשיפ" data-en="Watership Down (1978 film)" data-wiki-alt="Watership Down" data-audience="טלי ואדם">
+      <div class="movie-card" data-movie="גבעת ווטרשיפ" data-en="Watership Down (1978 film)" data-wiki-alt="Watership Down" data-audience="טלי ואדם" data-genres="אנימציה,פנטזיה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>גבעת ווטרשיפ</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%92%D7%91%D7%A2%D7%AA_%D7%95%D7%95%D7%98%D7%A8%D7%A9%D7%99%D7%A4" target="_blank" rel="noopener">גבעת ווטרשיפ</a> – <span class="movie-en">Watership Down</span></div>
@@ -1063,7 +1230,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="וואלאס וגרומיט" data-en="Wallace & Gromit" data-wiki-alt="Wallace & Gromit: The Curse of the Were-Rabbit" data-audience="כולם">
+      <div class="movie-card" data-movie="וואלאס וגרומיט" data-en="Wallace & Gromit" data-wiki-alt="Wallace & Gromit: The Curse of the Were-Rabbit" data-audience="כולם" data-genres="אנימציה,קומדיה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>וואלאס וגרומיט</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%95%D7%95%D7%90%D7%9C%D7%90%D7%A1_%D7%95%D7%92%D7%A8%D7%95%D7%9E%D7%99%D7%98" target="_blank" rel="noopener">וואלאס וגרומיט</a> – <span class="movie-en">Wallace &amp; Gromit</span></div>
@@ -1073,7 +1240,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="גנוב על הירח" data-en="Despicable Me (film)" data-audience="כולם">
+      <div class="movie-card" data-movie="גנוב על הירח" data-en="Despicable Me (film)" data-audience="כולם" data-genres="אנימציה,קומדיה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>גנוב על הירח</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%92%D7%A0%D7%95%D7%91_%D7%A2%D7%9C_%D7%94%D7%99%D7%A8%D7%97" target="_blank" rel="noopener">גנוב על הירח</a> – <span class="movie-en">Despicable Me</span></div>
@@ -1083,11 +1250,12 @@
         </div>
       </div>
 
+            </div>
+
       <h2 class="section-title seen">✅ חלק 2: סרטים שכבר ראינו</h2>
+      <div id="seenList" class="movies-list">
 
-      <h3 class="genre-title">🎭 דרמה</h3>
-
-      <div class="movie-card seen" data-movie="ללכת שבי אחריו" data-en="Dead Poets Society" data-audience="טלי ואדם">
+      <div class="movie-card seen" data-movie="ללכת שבי אחריו" data-en="Dead Poets Society" data-audience="טלי ואדם" data-genres="דרמה ומוזיקה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>ללכת שבי אחריו</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9C%D7%9C%D7%9B%D7%AA_%D7%A9%D7%91%D7%99_%D7%90%D7%97%D7%A8%D7%99%D7%95" target="_blank" rel="noopener">ללכת שבי אחריו</a> – <span class="movie-en">Dead Poets Society</span></div>
@@ -1097,9 +1265,7 @@
         </div>
       </div>
 
-      <h3 class="genre-title">🚀 אקשן</h3>
-
-      <div class="movie-card seen" data-movie="חולית" data-en="Dune (2021 film)" data-audience="טלי ואדם">
+      <div class="movie-card seen" data-movie="חולית" data-en="Dune (2021 film)" data-audience="טלי ואדם" data-genres="מדע בדיוני,אקשן">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>חולית</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%97%D7%95%D7%9C%D7%99%D7%AA_(%D7%A1%D7%A8%D7%98,_2021)" target="_blank" rel="noopener">חולית</a> – <span class="movie-en">Dune</span></div>
@@ -1109,9 +1275,7 @@
         </div>
       </div>
 
-      <h3 class="genre-title">😱 אימה</h3>
-
-      <div class="movie-card seen" data-movie="תינוקה של רוזמרי" data-en="Rosemary's Baby (film)" data-audience="טלי ואדם">
+      <div class="movie-card seen" data-movie="תינוקה של רוזמרי" data-en="Rosemary's Baby (film)" data-audience="טלי ואדם" data-genres="אימה ומותחן">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>תינוקה של רוזמרי</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%AA%D7%99%D7%A0%D7%95%D7%A7%D7%94_%D7%A9%D7%9C_%D7%A8%D7%95%D7%96%D7%9E%D7%A8%D7%99_(%D7%A1%D7%A8%D7%98)" target="_blank" rel="noopener">תינוקה של רוזמרי</a> – <span class="movie-en">Rosemary's Baby</span></div>
@@ -1119,6 +1283,7 @@
           <div class="movie-cast"><strong>שחקנים בולטים:</strong> מיה פארו, ג'ון קסאבטס, רות גורדון.</div>
           <div class="movie-summary"><strong>תקציר:</strong> אישה צעירה ועוברת החושדת שהשכנים המסתוריים שלה ובעלה מתכננים מזימה אפלה עבור תינוקה שלא נולד.</div>
         </div>
+      </div>
       </div>
     </div>
   </main>
@@ -1134,19 +1299,183 @@
     const VOTERS = ['לינדה', 'אדם', 'טלי', 'הילה', 'רועי', 'אורי'];
     const STORAGE_KEY = 'kuperman_movies_votes_v1';
     const META_STORAGE_KEY = 'kuperman_movies_meta_v1';
+    const RATINGS_STORAGE_KEY = 'kuperman_movies_ratings_v1';
     const POSTER_CACHE_KEY = 'kuperman_movies_posters_v2';
     const KIDS = ['טלי', 'אדם', 'הילה'];
 
     let votesState = {};
     let metaState = {};
+    let ratingsState = {};
     let showOnlyVoted = false;
     let selectedAudience = '';
+    let selectedGenre = '';
+    let sortByRating = true;
 
     const statusBar = document.getElementById('statusBar');
     const searchInput = document.getElementById('searchInput');
     const filterVotedBtn = document.getElementById('filterVotedBtn');
+    const sortRatingBtn = document.getElementById('sortRatingBtn');
     const audienceFilterBtns = Array.from(document.querySelectorAll('.audience-filter'));
+    const genreFilterBtns = Array.from(document.querySelectorAll('.genre-filter'));
     const cards = Array.from(document.querySelectorAll('.movie-card'));
+    const unseenList = document.getElementById('unseenList');
+    const seenList = document.getElementById('seenList');
+
+    // שמירת הסדר המקורי של הכרטיסיות למקרה שמבטלים מיון
+    cards.forEach((card, idx) => { card.dataset.origIndex = String(idx); });
+
+    function getGenreClass(g) {
+      if (g === 'אקשן') return 'g-action';
+      if (g === 'מדע בדיוני') return 'g-scifi';
+      if (g === 'פנטזיה') return 'g-fantasy';
+      if (g === 'קומדיה') return 'g-comedy';
+      if (g === 'אימה ומותחן') return 'g-horror';
+      if (g === 'דרמה ומוזיקה') return 'g-drama';
+      if (g === 'אנימציה') return 'g-animation';
+      return '';
+    }
+
+    function renderGenreBadges() {
+      cards.forEach(card => {
+        const titleDiv = card.querySelector('.movie-title');
+        if (!titleDiv || titleDiv.querySelector('.genre-badge')) return;
+        const genres = (card.dataset.genres || '').split(',').map(s => s.trim()).filter(Boolean);
+        genres.forEach(g => {
+          const badge = document.createElement('span');
+          badge.className = 'genre-badge ' + getGenreClass(g);
+          badge.textContent = g;
+          titleDiv.appendChild(badge);
+        });
+      });
+    }
+
+    function loadLocalRatings() {
+      try {
+        ratingsState = JSON.parse(localStorage.getItem(RATINGS_STORAGE_KEY) || '{}');
+      } catch (e) {
+        ratingsState = {};
+      }
+    }
+
+    function saveLocalRatings() {
+      try {
+        localStorage.setItem(RATINGS_STORAGE_KEY, JSON.stringify(ratingsState));
+      } catch (e) {}
+    }
+
+    function getRatingsFor(movie) {
+      if (!ratingsState[movie]) ratingsState[movie] = {};
+      return ratingsState[movie];
+    }
+
+    function getAverageRating(movie) {
+      const m = ratingsState[movie] || {};
+      const vals = VOTERS.map(v => Number(m[v]) || 0).filter(n => n > 0);
+      if (vals.length === 0) return { avg: 0, count: 0 };
+      const sum = vals.reduce((a, b) => a + b, 0);
+      return { avg: sum / vals.length, count: vals.length };
+    }
+
+    function renderRatingWidgets() {
+      cards.forEach(card => {
+        const movie = card.dataset.movie;
+        const titleDiv = card.querySelector('.movie-title');
+        const body = card.querySelector('.movie-body');
+        if (!titleDiv || !body) return;
+
+        const { avg, count } = getAverageRating(movie);
+
+        // עדכון תגית ממוצע כוכבים בכותרת
+        let avgBadge = titleDiv.querySelector('.avg-rating-badge');
+        if (!avgBadge) {
+          avgBadge = document.createElement('span');
+          avgBadge.className = 'avg-rating-badge';
+          titleDiv.appendChild(avgBadge);
+        }
+        avgBadge.textContent = count > 0 ? `⭐ ${avg.toFixed(1)} (${count})` : '☆ ללא דירוג';
+
+        // בניית פאנל דירוג אישי לכל בן משפחה
+        let section = card.querySelector('.ratings-section');
+        let wasOpen = false;
+        if (section) {
+          const oldPanel = section.querySelector('.ratings-panel');
+          wasOpen = oldPanel && oldPanel.classList.contains('open');
+        } else {
+          section = document.createElement('div');
+          section.className = 'ratings-section';
+          body.appendChild(section);
+        }
+
+        section.innerHTML = '';
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'ratings-toggle-btn';
+        toggleBtn.textContent = count > 0 ? `⭐ דרגו (ממוצע ${avg.toFixed(1)})` : '⭐ הוסיפו דירוג אישי (1–5)';
+
+        const panel = document.createElement('div');
+        panel.className = 'ratings-panel' + (wasOpen ? ' open' : '');
+
+        toggleBtn.addEventListener('click', () => {
+          panel.classList.toggle('open');
+        });
+
+        const mRatings = getRatingsFor(movie);
+        VOTERS.forEach(voter => {
+          const item = document.createElement('div');
+          item.className = 'voter-rating-item';
+
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'voter-rating-name';
+          nameSpan.textContent = voter + ':';
+          item.appendChild(nameSpan);
+
+          const starsWrap = document.createElement('span');
+          starsWrap.className = 'stars-wrap';
+          const currentVal = Number(mRatings[voter]) || 0;
+
+          for (let s = 1; s <= 5; s++) {
+            const starBtn = document.createElement('button');
+            starBtn.type = 'button';
+            starBtn.className = 'star-btn' + (s <= currentVal ? ' filled' : '');
+            starBtn.textContent = '★';
+            starBtn.title = `${voter}: ${s} מתוך 5`;
+            starBtn.addEventListener('click', () => {
+              // לחיצה חוזרת על אותו דירוג מאפסת אותו
+              mRatings[voter] = (currentVal === s) ? 0 : s;
+              saveLocalRatings();
+              renderRatingWidgets();
+              applySort();
+            });
+            starsWrap.appendChild(starBtn);
+          }
+
+          item.appendChild(starsWrap);
+          panel.appendChild(item);
+        });
+
+        section.appendChild(toggleBtn);
+        section.appendChild(panel);
+      });
+    }
+
+    function applySort() {
+      const sortContainer = (container) => {
+        if (!container) return;
+        const list = Array.from(container.querySelectorAll('.movie-card'));
+        list.sort((a, b) => {
+          if (sortByRating) {
+            const ra = getAverageRating(a.dataset.movie);
+            const rb = getAverageRating(b.dataset.movie);
+            if (rb.avg !== ra.avg) return rb.avg - ra.avg;
+            if (rb.count !== ra.count) return rb.count - ra.count;
+          }
+          return Number(a.dataset.origIndex) - Number(b.dataset.origIndex);
+        });
+        list.forEach(card => container.appendChild(card));
+      };
+      sortContainer(unseenList);
+      sortContainer(seenList);
+    }
 
     function getKidClass(kid) {
       if (kid === 'טלי') return 'tag-tali';
@@ -1407,7 +1736,12 @@
         if (selectedAudience) {
           matchesAudience = mMeta.suitable.includes(selectedAudience) || mMeta.recommended.includes(selectedAudience);
         }
-        card.style.display = (matchesSearch && matchesVoted && matchesAudience) ? '' : 'none';
+        let matchesGenre = true;
+        if (selectedGenre) {
+          const cardGenres = (card.dataset.genres || '').split(',').map(s => s.trim());
+          matchesGenre = cardGenres.includes(selectedGenre);
+        }
+        card.style.display = (matchesSearch && matchesVoted && matchesAudience && matchesGenre) ? '' : 'none';
       });
     }
 
@@ -1432,6 +1766,30 @@
         applyFilters();
       });
     });
+
+    genreFilterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const g = btn.dataset.genre;
+        if (selectedGenre === g) {
+          selectedGenre = '';
+          btn.classList.remove('active');
+        } else {
+          selectedGenre = g;
+          genreFilterBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+        }
+        applyFilters();
+      });
+    });
+
+    if (sortRatingBtn) {
+      sortRatingBtn.addEventListener('click', () => {
+        sortByRating = !sortByRating;
+        sortRatingBtn.classList.toggle('active', sortByRating);
+        sortRatingBtn.textContent = sortByRating ? '⭐ ממוין לפי דירוג' : '⭐ מיין לפי דירוג';
+        applySort();
+      });
+    }
 
     // --- טעינת תמונות thumbnail מ-Wikipedia API (אנגלית) עם שמירה במטמון מקומי ---
     let posterCache = {};
@@ -1542,12 +1900,36 @@
     }
 
     // --- אתחול ---
+    renderGenreBadges();
     loadLocalMeta();
     renderAudienceBadges();
     loadLocalVotes();
     renderVoteRows();
+    loadLocalRatings();
+    renderRatingWidgets();
+    applySort();
     loadRemoteVotes();
     loadPosters();
+
+    // --- פתיחת וסגירת האמבלם בגדול ---
+    const emblemTrigger = document.getElementById('emblemTrigger');
+    const emblemModal = document.getElementById('emblemModal');
+
+    if (emblemTrigger && emblemModal) {
+      emblemTrigger.addEventListener('click', () => {
+        emblemModal.classList.add('open');
+      });
+      emblemModal.addEventListener('click', () => {
+        emblemModal.classList.remove('open');
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') emblemModal.classList.remove('open');
+      });
+    }
   </script>
+
+  <div id="emblemModal" class="emblem-modal">
+    <img src="emblem.jpg" alt="סמל משפחת קופרמן - תצוגה מוגדלת" />
+  </div>
 </body>
 </html>
