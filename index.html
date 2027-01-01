@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>רשימת סרטי קופרמנים</title>
+  <title>🎬 סרטי קופרמנים</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎬</text></svg>">
   <style>
     :root {
       --bg: #f4f7fb;
@@ -13,10 +14,11 @@
       --accent: #3b82f6;
       --accent-dark: #1d4ed8;
       --border: #cbd5e1;
-      --tag-bg: #e0f2fe;
-      --tag-text: #0369a1;
       --seen-accent: #10b981;
-      --seen-bg: #ecfdf5;
+      --seen-bg: #fafdfb;
+      --vote-active-bg: #dbeafe;
+      --vote-active-border: #2563eb;
+      --vote-active-text: #1e40af;
     }
 
     * {
@@ -29,7 +31,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       background-color: var(--bg);
       color: var(--text);
-      line-height: 1.6;
+      line-height: 1.55;
     }
 
     header {
@@ -37,30 +39,81 @@
       color: #fff;
       padding: 2rem 1rem;
       text-align: center;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
     }
 
     header h1 {
-      margin: 0 0 0.5rem;
+      margin: 0 0 0.4rem;
       font-size: 2rem;
     }
 
     header p {
       margin: 0;
-      opacity: 0.9;
-      font-size: 1.05rem;
+      opacity: 0.92;
+      font-size: 1.02rem;
     }
 
     .container {
-      max-width: 900px;
-      margin: 1.5rem auto 3rem;
+      max-width: 960px;
+      margin: 1.2rem auto 3rem;
       padding: 0 1rem;
     }
 
+    .status-bar {
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+      padding: 0.45rem 0.8rem;
+      background: #e2e8f0;
+      border-radius: 8px;
+    }
+
+    .status-bar.connected {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1.4rem;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .controls input {
+      width: 100%;
+      max-width: 380px;
+      padding: 0.6rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.98rem;
+      font-family: inherit;
+    }
+
+    .filter-btn {
+      padding: 0.55rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.92rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
     .section-title {
-      font-size: 1.6rem;
-      margin: 2.2rem 0 1rem;
-      padding-bottom: 0.4rem;
+      font-size: 1.55rem;
+      margin: 2rem 0 1rem;
+      padding-bottom: 0.35rem;
       border-bottom: 3px solid var(--accent);
       color: #0f172a;
     }
@@ -70,17 +123,19 @@
     }
 
     .genre-title {
-      font-size: 1.25rem;
-      margin: 1.8rem 0 0.9rem;
+      font-size: 1.2rem;
+      margin: 1.6rem 0 0.8rem;
       color: #1e40af;
     }
 
     .movie-card {
+      display: flex;
+      gap: 1rem;
       background: var(--card-bg);
       border: 1px solid var(--border);
       border-right: 5px solid var(--accent);
-      border-radius: 10px;
-      padding: 1rem 1.2rem;
+      border-radius: 12px;
+      padding: 1rem;
       margin-bottom: 1rem;
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
       transition: transform 0.15s ease, box-shadow 0.15s ease;
@@ -88,7 +143,7 @@
 
     .movie-card.seen {
       border-right-color: var(--seen-accent);
-      background: #fafdfb;
+      background: var(--seen-bg);
     }
 
     .movie-card:hover {
@@ -96,8 +151,50 @@
       box-shadow: 0 6px 14px rgba(15, 23, 42, 0.09);
     }
 
+    .poster-wrap {
+      flex-shrink: 0;
+      width: 96px;
+      height: 142px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #e2e8f0, #cbd5e1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #475569;
+      font-size: 1.6rem;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+    }
+
+    .poster-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .poster-placeholder {
+      padding: 0.4rem;
+      font-size: 0.72rem;
+      line-height: 1.25;
+      color: #334155;
+    }
+
+    .poster-placeholder .emoji {
+      display: block;
+      font-size: 1.6rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .movie-body {
+      flex: 1;
+      min-width: 0;
+    }
+
     .movie-title {
-      margin: 0 0 0.45rem;
+      margin: 0 0 0.35rem;
       font-size: 1.15rem;
       font-weight: 700;
     }
@@ -114,15 +211,17 @@
     .movie-en {
       color: var(--muted);
       font-weight: 400;
-      font-size: 1rem;
+      font-size: 0.96rem;
       direction: ltr;
       display: inline-block;
     }
 
-    .movie-meta {
-      font-size: 0.95rem;
-      color: var(--text);
-      margin: 0.25rem 0;
+    .movie-meta,
+    .movie-cast,
+    .movie-summary {
+      font-size: 0.93rem;
+      margin: 0.22rem 0;
+      color: #334155;
     }
 
     .movie-meta strong,
@@ -131,29 +230,52 @@
       color: #0f172a;
     }
 
-    .movie-cast,
-    .movie-summary {
-      font-size: 0.95rem;
-      margin: 0.3rem 0;
-      color: #334155;
-    }
-
-    .controls {
+    .votes-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.6rem;
-      margin-bottom: 1.5rem;
-      justify-content: center;
+      align-items: center;
+      gap: 0.4rem;
+      margin-top: 0.65rem;
+      padding-top: 0.55rem;
+      border-top: 1px dashed #e2e8f0;
     }
 
-    .controls input {
-      width: 100%;
-      max-width: 420px;
-      padding: 0.6rem 0.9rem;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      font-size: 1rem;
+    .votes-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-left: 0.2rem;
+    }
+
+    .vote-btn {
+      padding: 0.28rem 0.62rem;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 0.84rem;
       font-family: inherit;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .vote-btn:hover {
+      border-color: var(--accent);
+      background: #eff6ff;
+    }
+
+    .vote-btn.active {
+      background: var(--vote-active-bg);
+      border-color: var(--vote-active-border);
+      color: var(--vote-active-text);
+      font-weight: 700;
+    }
+
+    .vote-count {
+      margin-right: auto;
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
     }
 
     .footer {
@@ -166,10 +288,19 @@
 
     @media (max-width: 600px) {
       header h1 {
-        font-size: 1.6rem;
+        font-size: 1.55rem;
+      }
+      .poster-wrap {
+        width: 78px;
+        height: 116px;
       }
       .movie-card {
-        padding: 0.9rem 1rem;
+        padding: 0.8rem;
+        gap: 0.75rem;
+      }
+      .vote-count {
+        margin-right: 0;
+        width: 100%;
       }
     }
   </style>
@@ -177,12 +308,17 @@
 <body>
   <header>
     <h1>🎬 רשימת סרטי קופרמנים</h1>
-    <p>קטלוג הצפייה המשפחתי – סרטים וסדרות לצפייה עתידית וכאלה שכבר ראינו</p>
+    <p>קטלוג הצפייה המשפחתי – סרטים וסדרות לצפייה עתידית, פוסטרים והצבעות משפחתיות</p>
   </header>
 
   <main class="container">
+    <div id="statusBar" class="status-bar">
+      מצב מקומי: ההצבעות נשמרות בדפדפן שלך. לחיבור משותף לכל המשפחה, הדביקי את כתובת ה-Apps Script בקוד (<code>SCRIPT_URL</code>).
+    </div>
+
     <div class="controls">
       <input type="text" id="searchInput" placeholder="חיפוש לפי שם סרט, שחקן, במאי או תקציר..." />
+      <button type="button" class="filter-btn" id="filterVotedBtn">רק סרטים עם הצבעות</button>
     </div>
 
     <div id="catalog">
@@ -190,459 +326,821 @@
 
       <h3 class="genre-title">🚀 אקשן, מדע בדיוני ופנטזיה</h3>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%91%D7%9C%D7%99%D7%99%D7%93_%D7%A8%D7%90%D7%A0%D7%A8" target="_blank" rel="noopener">בלייד ראנר</a> – <span class="movie-en">Blade Runner</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 1982 | <strong>אורך:</strong> 117 דק' | <strong>במאי:</strong> רידלי סקוט | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> הריסון פורד (אינדיאנה ג'ונס / האן סולו ב'מלחמת הכוכבים'), רוטגר האואר, שון יאנג.</div>
-        <div class="movie-summary"><strong>תקציר:</strong> בלוס אנג'לס העתידנית, שוטר נדרש לאתר ולהשמיד ארבעה רפליקנטים (אנדרואידים) שמרדו וחזרו לכדור הארץ.</div>
+      <div class="movie-card" data-movie="בלייד ראנר" data-en="Blade Runner">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>בלייד ראנר</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%91%D7%9C%D7%99%D7%99%D7%93_%D7%A8%D7%90%D7%A0%D7%A8" target="_blank" rel="noopener">בלייד ראנר</a> – <span class="movie-en">Blade Runner</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 1982 | <strong>אורך:</strong> 117 דק' | <strong>במאי:</strong> רידלי סקוט | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> הריסון פורד (אינדיאנה ג'ונס / האן סולו ב'מלחמת הכוכבים'), רוטגר האואר, שון יאנג.</div>
+          <div class="movie-summary"><strong>תקציר:</strong> בלוס אנג'לס העתידנית, שוטר נדרש לאתר ולהשמיד ארבעה רפליקנטים (אנדרואידים) שמרדו וחזרו לכדור הארץ.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%96%D7%99%D7%9B%D7%A8%D7%95%D7%9F_%D7%92%D7%95%D7%A8%D7%9C%D7%99" target="_blank" rel="noopener">זיכרון גורלי</a> – <span class="movie-en">Total Recall</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 1990 | <strong>אורך:</strong> 113 דק' | <strong>במאי:</strong> פול ורהובן | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> ארנולד שוורצנגר ('שליחות קטלנית' / 'שוטר בגן ילדים'), שרון סטון.</div>
-        <div class="movie-summary"><strong>תקציר:</strong> פועל בניין מגלה שזיכרונותיו המושתלים על מאדים עשויים להיות אמיתיים והופך לנרדף.</div>
+      <div class="movie-card" data-movie="זיכרון גורלי" data-en="Total Recall">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>זיכרון גורלי</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%96%D7%99%D7%9B%D7%A8%D7%95%D7%9F_%D7%92%D7%95%D7%A8%D7%9C%D7%99" target="_blank" rel="noopener">זיכרון גורלי</a> – <span class="movie-en">Total Recall</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 1990 | <strong>אורך:</strong> 113 דק' | <strong>במאי:</strong> פול ורהובן | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> ארנולד שוורצנגר ('שליחות קטלנית' / 'שוטר בגן ילדים'), שרון סטון.</div>
+          <div class="movie-summary"><strong>תקציר:</strong> פועל בניין מגלה שזיכרונותיו המושתלים על מאדים עשויים להיות אמיתיים והופך לנרדף.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%A8%D7%95%D7%91%D7%95%D7%A7%D7%95%D7%A4" target="_blank" rel="noopener">רובוקופ</a> – <span class="movie-en">RoboCop</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 1987 | <strong>אורך:</strong> 102 דק' | <strong>במאי:</strong> פול ורהובן | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> פיטר וולר, ננסי אלן, קורטווד סמית'.</div>
-        <div class="movie-summary"><strong>תקציר:</strong> שוטר שנהרג בתפקיד מוחזר לחיים כסייבורג משטרתי הנלחם בפשע בדטרויט העתידנית.</div>
+      <div class="movie-card" data-movie="רובוקופ" data-en="RoboCop">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>רובוקופ</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%A8%D7%95%D7%91%D7%95%D7%A7%D7%95%D7%A4" target="_blank" rel="noopener">רובוקופ</a> – <span class="movie-en">RoboCop</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 1987 | <strong>אורך:</strong> 102 דק' | <strong>במאי:</strong> פול ורהובן | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> פיטר וולר, ננסי אלן, קורטווד סמית'.</div>
+          <div class="movie-summary"><strong>תקציר:</strong> שוטר שנהרג בתפקיד מוחזר לחיים כסייבורג משטרתי הנלחם בפשע בדטרויט העתידנית.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%94%D7%9E%D7%A1%D7%A4%D7%A8%D7%99%D7%99%D7%9D_%D7%A9%D7%9C_%D7%90%D7%93%D7%95%D7%90%D7%A8%D7%93" target="_blank" rel="noopener">המספריים של אדוארד</a> – <span class="movie-en">Edward Scissorhands</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 1990 | <strong>אורך:</strong> 105 דק' | <strong>במאי:</strong> טים ברטון | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> ג'וני דפ (קפטן ג'ק ספארו ב'שודדי הקריביים' / ווילי וונקה), וינונה ריידר (ג'ויס ב'דברים מוזרים').</div>
-        <div class="movie-summary"><strong>תקציר:</strong> אדוארד הוא ילד שנוצר על ידי מדען קשיש בטירה אפלה אך נותר עם מספריים במקום ידיים; משפחה פרברית מאמצת אותו והוא מנסה להשתלב בחברה.</div>
+      <div class="movie-card" data-movie="המספריים של אדוארד" data-en="Edward Scissorhands">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>המספריים של אדוארד</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%94%D7%9E%D7%A1%D7%A4%D7%A8%D7%99%D7%99%D7%9D_%D7%A9%D7%9C_%D7%90%D7%93%D7%95%D7%90%D7%A8%D7%93" target="_blank" rel="noopener">המספריים של אדוארד</a> – <span class="movie-en">Edward Scissorhands</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 1990 | <strong>אורך:</strong> 105 דק' | <strong>במאי:</strong> טים ברטון | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> ג'וני דפ (קפטן ג'ק ספארו ב'שודדי הקריביים' / ווילי וונקה), וינונה ריידר (ג'ויס ב'דברים מוזרים').</div>
+          <div class="movie-summary"><strong>תקציר:</strong> אדוארד הוא ילד שנוצר על ידי מדען קשיש בטירה אפלה אך נותר עם מספריים במקום ידיים; משפחה פרברית מאמצת אותו והוא מנסה להשתלב בחברה.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%93%D7%99%D7%A7_%D7%98%D7%A8%D7%99%D7%99%D7%A1%D7%99_(%D7%A1%D7%A8%D7%98)" target="_blank" rel="noopener">דיק טרייסי</a> – <span class="movie-en">Dick Tracy</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 1990 | <strong>אורך:</strong> 105 דק' | <strong>במאי:</strong> וורן בייטי | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> וורן בייטי, מדונה, אל פאצ'ינו.</div>
-        <div class="movie-summary"><strong>תקציר:</strong> הבלש האיקוני דיק טרייסי נלחם במאפיונרים צבעוניים בעיר שורצת פשע.</div>
+      <div class="movie-card" data-movie="דיק טרייסי" data-en="Dick Tracy">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>דיק טרייסי</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%93%D7%99%D7%A7_%D7%98%D7%A8%D7%99%D7%99%D7%A1%D7%99_(%D7%A1%D7%A8%D7%98)" target="_blank" rel="noopener">דיק טרייסי</a> – <span class="movie-en">Dick Tracy</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 1990 | <strong>אורך:</strong> 105 דק' | <strong>במאי:</strong> וורן בייטי | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> וורן בייטי, מדונה, אל פאצ'ינו.</div>
+          <div class="movie-summary"><strong>תקציר:</strong> הבלש האיקוני דיק טרייסי נלחם במאפיונרים צבעוניים בעיר שורצת פשע.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9C%D7%99%D7%99%D7%93%D7%99_%D7%A0%D7%A5" target="_blank" rel="noopener">ליידי נץ</a> – <span class="movie-en">Ladyhawke</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 1985 | <strong>אורך:</strong> 121 דק' | <strong>במאי:</strong> ריצ'רד דונר | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> מתיו ברודריק ('שמתי ברז למורה' / קולו של סימבה הבוגר ב'מלך האריות'), מישל פייפר (אשת החתול / 'אנטמן והצרעה'), רוטגר האואר.</div>
-        <div class="movie-summary"><strong>תקציר:</strong> זוג אוהבים בימי הביניים מקולל כך שהיא הופכת לנץ ביום והוא לזאב בלילה, וגנב צעיר עוזר להם לשבור את הכישוף.</div>
+      <div class="movie-card" data-movie="ליידי נץ" data-en="Ladyhawke">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>ליידי נץ</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9C%D7%99%D7%99%D7%93%D7%99_%D7%A0%D7%A5" target="_blank" rel="noopener">ליידי נץ</a> – <span class="movie-en">Ladyhawke</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 1985 | <strong>אורך:</strong> 121 דק' | <strong>במאי:</strong> ריצ'רד דונר | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> מתיו ברודריק ('שמתי ברז למורה' / קולו של סימבה הבוגר ב'מלך האריות'), מישל פייפר (אשת החתול / 'אנטמן והצרעה'), רוטגר האואר.</div>
+          <div class="movie-summary"><strong>תקציר:</strong> זוג אוהבים בימי הביניים מקולל כך שהיא הופכת לנץ ביום והוא לזאב בלילה, וגנב צעיר עוזר להם לשבור את הכישוף.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%A0%D7%A9%D7%A8_%D7%94%D7%91%D7%A8%D7%96%D7%9C" target="_blank" rel="noopener">נשר הברזל</a> – <span class="movie-en">Iron Eagle</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 1986 | <strong>אורך:</strong> 117 דק' | <strong>במאי:</strong> סידני ג'יי פורי | <strong>ארץ:</strong> ארה"ב, קנדה</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> ג'ייסון גדריק, לואיס גוסט ג'וניור.</div>
-        <div class="movie-summary"><strong>תקציר:</strong> טייס צעיר מאחד כוחות עם טייס קרב ותיק כדי לחלץ את אביו שנשבה במדינה עוינת.</div>
+      <div class="movie-card" data-movie="נשר הברזל" data-en="Iron Eagle">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>נשר הברזל</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%A0%D7%A9%D7%A8_%D7%94%D7%91%D7%A8%D7%96%D7%9C" target="_blank" rel="noopener">נשר הברזל</a> – <span class="movie-en">Iron Eagle</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 1986 | <strong>אורך:</strong> 117 דק' | <strong>במאי:</strong> סידני ג'יי פורי | <strong>ארץ:</strong> ארה"ב, קנדה</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> ג'ייסון גדריק, לואיס גוסט ג'וניור.</div>
+          <div class="movie-summary"><strong>תקציר:</strong> טייס צעיר מאחד כוחות עם טייס קרב ותיק כדי לחלץ את אביו שנשבה במדינה עוינת.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9E%D7%A9%D7%97%D7%A7%D7%99_%D7%9E%D7%9C%D7%97%D7%9E%D7%94" target="_blank" rel="noopener">משחקי מלחמה</a> – <span class="movie-en">WarGames</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 1983 | <strong>אורך:</strong> 114 דק' | <strong>במאי:</strong> ג'ון בדהאם | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> מתיו ברודריק (קולו של סימבה ב'מלך האריות'), אלי שידי.</div>
-        <div class="movie-summary"><strong>תקציר:</strong> נער האקר פורץ בטעות למחשב-על צבאי ומעמיד בסכנה את העולם כשנדמה שמדובר במשחק.</div>
+      <div class="movie-card" data-movie="משחקי מלחמה" data-en="WarGames">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>משחקי מלחמה</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9E%D7%A9%D7%97%D7%A7%D7%99_%D7%9E%D7%9C%D7%97%D7%9E%D7%94" target="_blank" rel="noopener">משחקי מלחמה</a> – <span class="movie-en">WarGames</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 1983 | <strong>אורך:</strong> 114 דק' | <strong>במאי:</strong> ג'ון בדהאם | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> מתיו ברודריק (קולו של סימבה ב'מלך האריות'), אלי שידי.</div>
+          <div class="movie-summary"><strong>תקציר:</strong> נער האקר פורץ בטעות למחשב-על צבאי ומעמיד בסכנה את העולם כשנדמה שמדובר במשחק.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%90%D7%99%D7%A9_%D7%94%D7%9E%D7%90%D7%AA%D7%99%D7%99%D7%9D" target="_blank" rel="noopener">איש המאתיים</a> – <span class="movie-en">Bicentennial Man</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 1999 | <strong>אורך:</strong> 132 דק' | <strong>במאי:</strong> כריס קולומבוס | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> רובין וויליאמס (קולו של הג'יני ב'אלאדין' / 'ג'ומנג'י' / 'גברת דאוטפייר'), סם ניל (ד"ר אלן גרנט ב'פארק היורה').</div>
-        <div class="movie-summary"><strong>תקציר:</strong> רובוט ביתי מפתח רגשות ותודעה ויוצא למסע של מאתיים שנה להפוך לאנושי.</div>
+      <div class="movie-card" data-movie="איש המאתיים" data-en="Bicentennial Man">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>איש המאתיים</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%90%D7%99%D7%A9_%D7%94%D7%9E%D7%90%D7%AA%D7%99%D7%99%D7%9D" target="_blank" rel="noopener">איש המאתיים</a> – <span class="movie-en">Bicentennial Man</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 1999 | <strong>אורך:</strong> 132 דק' | <strong>במאי:</strong> כריס קולומבוס | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> רובין וויליאמס (קולו של הג'יני ב'אלאדין' / 'ג'ומנג'י' / 'גברת דאוטפייר'), סם ניל (ד"ר אלן גרנט ב'פארק היורה').</div>
+          <div class="movie-summary"><strong>תקציר:</strong> רובוט ביתי מפתח רגשות ותודעה ויוצא למסע של מאתיים שנה להפוך לאנושי.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%A9%D7%9C%D7%95%D7%A9%D7%AA_%D7%94%D7%9E%D7%95%D7%A1%D7%A7%D7%98%D7%A8%D7%99%D7%9D_(%D7%A1%D7%A8%D7%98,_1993)" target="_blank" rel="noopener">שלושת המוסקיטרים</a> – <span class="movie-en">The Three Musketeers</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 1993 | <strong>אורך:</strong> 105 דק' | <strong>במאי:</strong> סטיבן הרק | <strong>ארץ:</strong> ארה"ב, אוסטריה, בריטניה</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> צ'ארלי שין, קיפר סאת'רלנד, כריס אודונל, אוליבר פלאט, טים קארי (קריפי קלאון ב'זה' המקורי / 'שכחו אותי בבית 2').</div>
-        <div class="movie-summary"><strong>תקציר:</strong> ד'ארטניאן הצעיר מצטרף לשלושת המוסקיטרים כדי להגן על המלך הצרפתי מפני מזימת הקרדינל.</div>
+      <div class="movie-card" data-movie="שלושת המוסקיטרים" data-en="The Three Musketeers (1993 film)">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>שלושת המוסקיטרים</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%A9%D7%9C%D7%95%D7%A9%D7%AA_%D7%94%D7%9E%D7%95%D7%A1%D7%A7%D7%98%D7%A8%D7%99%D7%9D_(%D7%A1%D7%A8%D7%98,_1993)" target="_blank" rel="noopener">שלושת המוסקיטרים</a> – <span class="movie-en">The Three Musketeers</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 1993 | <strong>אורך:</strong> 105 דק' | <strong>במאי:</strong> סטיבן הרק | <strong>ארץ:</strong> ארה"ב, אוסטריה, בריטניה</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> צ'ארלי שין, קיפר סאת'רלנד, כריס אודונל, אוליבר פלאט, טים קארי (קריפי קלאון ב'זה' המקורי / 'שכחו אותי בבית 2').</div>
+          <div class="movie-summary"><strong>תקציר:</strong> ד'ארטניאן הצעיר מצטרף לשלושת המוסקיטרים כדי להגן על המלך הצרפתי מפני מזימת הקרדינל.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9E%D7%A9%D7%97%D7%A7_%D7%94%D7%93%D7%9E%D7%99%D7%9D" target="_blank" rel="noopener">רמבו: משחק הדמים</a> – <span class="movie-en">First Blood</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 1982 | <strong>אורך:</strong> 93 דק' | <strong>במאי:</strong> טד קוטצ'ף | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> סילבסטר סטאלון ('רוקי' / 'שומרי הגלקסיה 2 ו-3'), בריאן דנהי.</div>
-        <div class="movie-summary"><strong>תקציר:</strong> חייל משוחרר ממלחמת וייטנאם נקלע לעימות אלים עם שריף מקומי בעיירה קטנה.</div>
+      <div class="movie-card" data-movie="רמבו: משחק הדמים" data-en="First Blood">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>רמבו</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9E%D7%A9%D7%97%D7%A7_%D7%94%D7%93%D7%9E%D7%99%D7%9D" target="_blank" rel="noopener">רמבו: משחק הדמים</a> – <span class="movie-en">First Blood</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 1982 | <strong>אורך:</strong> 93 דק' | <strong>במאי:</strong> טד קוטצ'ף | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> סילבסטר סטאלון ('רוקי' / 'שומרי הגלקסיה 2 ו-3'), בריאן דנהי.</div>
+          <div class="movie-summary"><strong>תקציר:</strong> חייל משוחרר ממלחמת וייטנאם נקלע לעימות אלים עם שריף מקומי בעיירה קטנה.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%92%27%D7%99%D7%99%D7%9E%D7%A1_%D7%91%D7%95%D7%A0%D7%93_(%D7%A1%D7%93%D7%A8%D7%AA_%D7%A1%D7%A8%D7%98%D7%99%D7%9D)" target="_blank" rel="noopener">ג'יימס בונד</a> – <span class="movie-en">James Bond</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> החל מ-1962 | <strong>אורך:</strong> סדרת סרטים | <strong>במאי:</strong> שונים | <strong>ארץ:</strong> בריטניה, ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> דניאל קרייג ('רצח כתוב היטב'), פירס ברוסנן, רוג'ר מור, שון קונרי (משתנה לפי הסרט).</div>
-        <div class="movie-summary"><strong>תקציר:</strong> עלילות הסוכן החשאי הבריטי 007 בשירות הוד מלכותה.</div>
+      <div class="movie-card" data-movie="ג'יימס בונד" data-en="James Bond">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>ג'יימס בונד</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%92%27%D7%99%D7%99%D7%9E%D7%A1_%D7%91%D7%95%D7%A0%D7%93_(%D7%A1%D7%93%D7%A8%D7%AA_%D7%A1%D7%A8%D7%98%D7%99%D7%9D)" target="_blank" rel="noopener">ג'יימס בונד</a> – <span class="movie-en">James Bond</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> החל מ-1962 | <strong>אורך:</strong> סדרת סרטים | <strong>במאי:</strong> שונים | <strong>ארץ:</strong> בריטניה, ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> דניאל קרייג ('רצח כתוב היטב'), פירס ברוסנן, רוג'ר מור, שון קונרי (משתנה לפי הסרט).</div>
+          <div class="movie-summary"><strong>תקציר:</strong> עלילות הסוכן החשאי הבריטי 007 בשירות הוד מלכותה.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%90%D7%95%D7%99%D7%91_%D7%94%D7%9E%D7%93%D7%99%D7%A0%D7%94" target="_blank" rel="noopener">אויב המדינה</a> – <span class="movie-en">Enemy of the State</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 1998 | <strong>אורך:</strong> 132 דק' | <strong>במאי:</strong> טוני סקוט | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> וויל סמית' ('גברים בשחור' / הג'יני ב'אלאדין' לייב אקשן), ג'ין הקמן, ג'ק בלאק ('קונג פו פנדה' / 'סופר מריו').</div>
-        <div class="movie-summary"><strong>תקציר:</strong> עורך דין הופך למטרה של בכירים בסוכנות הביטחון הלאומי לאחר שנקלע בטעות לפרשת רצח פוליטי.</div>
+      <div class="movie-card" data-movie="אויב המדינה" data-en="Enemy of the State">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>אויב המדינה</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%90%D7%95%D7%99%D7%91_%D7%94%D7%9E%D7%93%D7%99%D7%A0%D7%94" target="_blank" rel="noopener">אויב המדינה</a> – <span class="movie-en">Enemy of the State</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 1998 | <strong>אורך:</strong> 132 דק' | <strong>במאי:</strong> טוני סקוט | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> וויל סמית' ('גברים בשחור' / הג'יני ב'אלאדין' לייב אקשן), ג'ין הקמן, ג'ק בלאק ('קונג פו פנדה' / 'סופר מריו').</div>
+          <div class="movie-summary"><strong>תקציר:</strong> עורך דין הופך למטרה של בכירים בסוכנות הביטחון הלאומי לאחר שנקלע בטעות לפרשת רצח פוליטי.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%A8%D7%95%D7%91%D7%95%D7%98%D7%A8%D7%99%D7%A7%D7%99%D7%9D_(%D7%A1%D7%A8%D7%98)" target="_blank" rel="noopener">רובוטריקים</a> – <span class="movie-en">Transformers</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 2007 | <strong>אורך:</strong> 144 דק' | <strong>במאי:</strong> מייקל ביי | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> שיה לה-באף, מייגן פוקס, ג'וש דוהמל (וקולו של פיטר קאלן כאופטימוס פריים).</div>
-        <div class="movie-summary"><strong>תקציר:</strong> מלחמה עתיקה בין שני גזעי רובוטים משני-צורה מגיעה לכדור הארץ.</div>
+      <div class="movie-card" data-movie="רובוטריקים" data-en="Transformers (2007 film)">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>רובוטריקים</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%A8%D7%95%D7%91%D7%95%D7%98%D7%A8%D7%99%D7%A7%D7%99%D7%9D_(%D7%A1%D7%A8%D7%98)" target="_blank" rel="noopener">רובוטריקים</a> – <span class="movie-en">Transformers</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 2007 | <strong>אורך:</strong> 144 דק' | <strong>במאי:</strong> מייקל ביי | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> שיה לה-באף, מייגן פוקס, ג'וש דוהמל (וקולו של פיטר קאלן כאופטימוס פריים).</div>
+          <div class="movie-summary"><strong>תקציר:</strong> מלחמה עתיקה בין שני גזעי רובוטים משני-צורה מגיעה לכדור הארץ.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%94%D7%9E%D7%95%D7%9E%D7%99%D7%94_(%D7%A1%D7%A8%D7%98,_1999)" target="_blank" rel="noopener">המומיה והמומיה חוזרת</a> – <span class="movie-en">The Mummy &amp; The Mummy Returns</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 1999–2001 | <strong>אורך:</strong> 124 / 130 דק' | <strong>במאי:</strong> סטיבן סומרס | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> ברנדן פרייזר ('ג'ורג' מלך הג'ונגל'), רייצ'ל וייז ('האלמנה השחורה'), דוויין "דה רוק" ג'ונסון (מאווי ב'מואנה' / 'ג'ומנג'י' – מופיע ב'המומיה חוזרת').</div>
-        <div class="movie-summary"><strong>תקציר:</strong> הרפתקנים במצרים מעירים בטעות מומיה עתיקה ומקוללת ונאבקים לעצור אותה.</div>
+      <div class="movie-card" data-movie="המומיה והמומיה חוזרת" data-en="The Mummy (1999 film)">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>המומיה</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%94%D7%9E%D7%95%D7%9E%D7%99%D7%94_(%D7%A1%D7%A8%D7%98,_1999)" target="_blank" rel="noopener">המומיה והמומיה חוזרת</a> – <span class="movie-en">The Mummy &amp; The Mummy Returns</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 1999–2001 | <strong>אורך:</strong> 124 / 130 דק' | <strong>במאי:</strong> סטיבן סומרס | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> ברנדן פרייזר ('ג'ורג' מלך הג'ונגל'), רייצ'ל וייז ('האלמנה השחורה'), דוויין "דה רוק" ג'ונסון (מאווי ב'מואנה' / 'ג'ומנג'י' – מופיע ב'המומיה חוזרת').</div>
+          <div class="movie-summary"><strong>תקציר:</strong> הרפתקנים במצרים מעירים בטעות מומיה עתיקה ומקוללת ונאבקים לעצור אותה.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%A4%D7%90%D7%A8%D7%A7_%D7%94%D7%99%D7%95%D7%A8%D7%94_(%D7%A1%D7%A8%D7%98)" target="_blank" rel="noopener">פארק היורה</a> – <span class="movie-en">Jurassic Park</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 1993 | <strong>אורך:</strong> 127 דק' | <strong>במאי:</strong> סטיבן ספילברג | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> סם ניל, לורה דרן, ג'ף גולדבלום (גרנדמאסטר ב'תור: ראגנארוק').</div>
-        <div class="movie-summary"><strong>תקציר:</strong> פארק שעשועים של דינוזאורים משובטים יוצא משליטה והמבקרים נאלצים להילחם על חייהם.</div>
+      <div class="movie-card" data-movie="פארק היורה" data-en="Jurassic Park (film)">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>פארק היורה</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%A4%D7%90%D7%A8%D7%A7_%D7%94%D7%99%D7%95%D7%A8%D7%94_(%D7%A1%D7%A8%D7%98)" target="_blank" rel="noopener">פארק היורה</a> – <span class="movie-en">Jurassic Park</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 1993 | <strong>אורך:</strong> 127 דק' | <strong>במאי:</strong> סטיבן ספילברג | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> סם ניל, לורה דרן, ג'ף גולדבלום (גרנדמאסטר ב'תור: ראגנארוק').</div>
+          <div class="movie-summary"><strong>תקציר:</strong> פארק שעשועים של דינוזאורים משובטים יוצא משליטה והמבקרים נאלצים להילחם על חייהם.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%A6%D7%95%D7%A8%D7%AA_%D7%94%D7%9E%D7%99%D7%9D" target="_blank" rel="noopener">צורת המים</a> – <span class="movie-en">The Shape of Water</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 2017 | <strong>אורך:</strong> 123 דק' | <strong>במאי:</strong> גיירמו דל טורו | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> סאלי הוקינס ('פדינגטון' / 'וונקה'), מייקל שאנון, אוקטביה ספנסר.</div>
-        <div class="movie-summary"><strong>תקציר:</strong> מנקה אילמת במעבדה ממשלתית סודית בשנות ה-60 יוצרת קשר מיוחד עם יצור ימי המוחזק בשבי.</div>
+      <div class="movie-card" data-movie="צורת המים" data-en="The Shape of Water">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>צורת המים</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%A6%D7%95%D7%A8%D7%AA_%D7%94%D7%9E%D7%99%D7%9D" target="_blank" rel="noopener">צורת המים</a> – <span class="movie-en">The Shape of Water</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 2017 | <strong>אורך:</strong> 123 דק' | <strong>במאי:</strong> גיירמו דל טורו | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> סאלי הוקינס ('פדינגטון' / 'וונקה'), מייקל שאנון, אוקטביה ספנסר.</div>
+          <div class="movie-summary"><strong>תקציר:</strong> מנקה אילמת במעבדה ממשלתית סודית בשנות ה-60 יוצרת קשר מיוחד עם יצור ימי המוחזק בשבי.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9B%D7%A0%D7%A1_%D7%94%D7%A2%D7%AA%D7%99%D7%93%D7%A0%D7%99%D7%9D" target="_blank" rel="noopener">כנס העתידנים</a> – <span class="movie-en">The Congress</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 2013 | <strong>אורך:</strong> 122 דק' | <strong>במאי:</strong> ארי פולמן | <strong>ארץ:</strong> ישראל, גרמניה, פולין, לוקסמבורג, צרפת, בלגיה</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> רובין רייט ('וונדר וומן'), הארווי קייטל, ג'ון האם.</div>
-        <div class="movie-summary"><strong>תקציר:</strong> שחקנית מזדקנת מוכרת את דמותה הדיגיטלית לאולפן סרטים בעולם עתידני המשלב אנימציה ולייב-אקשן.</div>
+      <div class="movie-card" data-movie="כנס העתידנים" data-en="The Congress (2013 film)">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>כנס העתידנים</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9B%D7%A0%D7%A1_%D7%94%D7%A2%D7%AA%D7%99%D7%93%D7%A0%D7%99%D7%9D" target="_blank" rel="noopener">כנס העתידנים</a> – <span class="movie-en">The Congress</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 2013 | <strong>אורך:</strong> 122 דק' | <strong>במאי:</strong> ארי פולמן | <strong>ארץ:</strong> ישראל, גרמניה, פולין, לוקסמבורג, צרפת, בלגיה</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> רובין רייט ('וונדר וומן'), הארווי קייטל, ג'ון האם.</div>
+          <div class="movie-summary"><strong>תקציר:</strong> שחקנית מזדקנת מוכרת את דמותה הדיגיטלית לאולפן סרטים בעולם עתידני המשלב אנימציה ולייב-אקשן.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://www.imdb.com/title/tt2119543/" target="_blank" rel="noopener">הבית עם השעון על החומות</a> – <span class="movie-en">The House with a Clock in Its Walls</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 2018 | <strong>אורך:</strong> 105 דק' | <strong>במאי:</strong> איליי רות' | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> ג'ק בלאק ('קונג פו פנדה' / 'מיינקראפט' / 'ג'ומנג'י'), קייט בלאנשט (הלה ב'תור: ראגנארוק' / גלדריאל ב'שר הטבעות'), אוון ואקארו.</div>
-        <div class="movie-summary"><strong>תקציר:</strong> יתום צעיר עובר לגור אצל דודו המכשף ומגלה בבית שעון מסתורי המאיים להביא את סוף העולם.</div>
+      <div class="movie-card" data-movie="הבית עם השעון על החומות" data-en="The House with a Clock in Its Walls">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>הבית עם השעון על החומות</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://www.imdb.com/title/tt2119543/" target="_blank" rel="noopener">הבית עם השעון על החומות</a> – <span class="movie-en">The House with a Clock in Its Walls</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 2018 | <strong>אורך:</strong> 105 דק' | <strong>במאי:</strong> איליי רות' | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> ג'ק בלאק ('קונג פו פנדה' / 'מיינקראפט' / 'ג'ומנג'י'), קייט בלאנשט (הלה ב'תור: ראגנארוק' / גלדריאל ב'שר הטבעות'), אוון ואקארו.</div>
+          <div class="movie-summary"><strong>תקציר:</strong> יתום צעיר עובר לגור אצל דודו המכשף ומגלה בבית שעון מסתורי המאיים להביא את סוף העולם.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%AA%D7%A7%D7%9C%D7%94_%D7%9E%D7%95%D7%A4%D7%9C%D7%90%D7%94" target="_blank" rel="noopener">תקלה מופלאה</a> – <span class="movie-en">Short Circuit</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 1986 | <strong>אורך:</strong> 98 דק' | <strong>במאי:</strong> ג'ון בדהאם | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> אלי שידי, סטיב גוטנברג ('תרגיל לשוטרים מתחילים').</div>
-        <div class="movie-summary"><strong>תקציר:</strong> רובוט צבאי שנפגע מברק מפתח מודעות עצמית ובורח למצוא את מקומו בעולם.</div>
+      <div class="movie-card" data-movie="תקלה מופלאה" data-en="Short Circuit (1986 film)">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>תקלה מופלאה</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%AA%D7%A7%D7%9C%D7%94_%D7%9E%D7%95%D7%A4%D7%9C%D7%90%D7%94" target="_blank" rel="noopener">תקלה מופלאה</a> – <span class="movie-en">Short Circuit</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 1986 | <strong>אורך:</strong> 98 דק' | <strong>במאי:</strong> ג'ון בדהאם | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> אלי שידי, סטיב גוטנברג ('תרגיל לשוטרים מתחילים').</div>
+          <div class="movie-summary"><strong>תקציר:</strong> רובוט צבאי שנפגע מברק מפתח מודעות עצמית ובורח למצוא את מקומו בעולם.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/24_(%D7%A1%D7%93%D7%A8%D7%AA_%D7%98%D7%9C%D7%95%D7%95%D7%99%D7%96%D7%99%D7%94)" target="_blank" rel="noopener">24</a> – <span class="movie-en">24</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 2001–2010 | <strong>אורך:</strong> סדרה | <strong>יוצרים:</strong> ג'ואל סורנו ורוברט קוקראן | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> קיפר סאת'רלנד (ג'ק באואר).</div>
-        <div class="movie-summary"><strong>תקציר:</strong> הסוכן ג'ק באואר נאבק למנוע פיגועי טרור בזמן אמת לאורך 24 שעות בכל עונה.</div>
+      <div class="movie-card" data-movie="24" data-en="24 (TV series)">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">📺</span>24</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/24_(%D7%A1%D7%93%D7%A8%D7%AA_%D7%98%D7%9C%D7%95%D7%95%D7%99%D7%96%D7%99%D7%94)" target="_blank" rel="noopener">24</a> – <span class="movie-en">24</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 2001–2010 | <strong>אורך:</strong> סדרה | <strong>יוצרים:</strong> ג'ואל סורנו ורוברט קוקראן | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> קיפר סאת'רלנד (ג'ק באואר).</div>
+          <div class="movie-summary"><strong>תקציר:</strong> הסוכן ג'ק באואר נאבק למנוע פיגועי טרור בזמן אמת לאורך 24 שעות בכל עונה.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%91%D7%98%D7%9C%D7%A1%D7%98%D7%90%D7%A8_%D7%92%D7%9C%D7%A7%D7%98%D7%99%D7%A7%D7%94" target="_blank" rel="noopener">בטלסטאר גלקטיקה</a> – <span class="movie-en">Battlestar Galactica</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 2004–2009 | <strong>אורך:</strong> סדרה | <strong>יוצר:</strong> רונלד ד. מור | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> אדוארד ג'יימס אולמוס, מרי מקדונל, קייטי סאקוף ('המנדלוריאן').</div>
-        <div class="movie-summary"><strong>תקציר:</strong> שרידי האנושות נמלטים בחלל מפני הסיילונים הרובוטיים בחיפוש אחר כדור הארץ.</div>
+      <div class="movie-card" data-movie="בטלסטאר גלקטיקה" data-en="Battlestar Galactica (2004 TV series)">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">📺</span>בטלסטאר גלקטיקה</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%91%D7%98%D7%9C%D7%A1%D7%98%D7%90%D7%A8_%D7%92%D7%9C%D7%A7%D7%98%D7%99%D7%A7%D7%94" target="_blank" rel="noopener">בטלסטאר גלקטיקה</a> – <span class="movie-en">Battlestar Galactica</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 2004–2009 | <strong>אורך:</strong> סדרה | <strong>יוצר:</strong> רונלד ד. מור | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> אדוארד ג'יימס אולמוס, מרי מקדונל, קייטי סאקוף ('המנדלוריאן').</div>
+          <div class="movie-summary"><strong>תקציר:</strong> שרידי האנושות נמלטים בחלל מפני הסיילונים הרובוטיים בחיפוש אחר כדור הארץ.</div>
+        </div>
       </div>
 
       <h3 class="genre-title">😂 קומדיה</h3>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%92%27%D7%90%D7%9E%D7%A4%D7%99%D7%A0%D7%92_%D7%92%27%D7%A7_%D7%A4%D7%9C%D7%90%D7%A9" target="_blank" rel="noopener">ג'אמפינג ג'ק פלאש</a> – <span class="movie-en">Jumpin' Jack Flash</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 1986 | <strong>אורך:</strong> 105 דק' | <strong>במאי:</strong> פני מרשל | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> וופי גולדברג ('הנזירה בלוז' / קולה של שנזי ב'מלך האריות').</div>
-        <div class="movie-summary"><strong>תקציר:</strong> פקידת בנק נסחפת להרפתקת ריגול לאחר שהיא מקבלת הודעת מצוקה מסוכן חשאי במחשב שלה.</div>
+      <div class="movie-card" data-movie="ג'אמפינג ג'ק פלאש" data-en="Jumpin' Jack Flash (film)">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>ג'אמפינג ג'ק פלאש</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%92%27%D7%90%D7%9E%D7%A4%D7%99%D7%A0%D7%92_%D7%92%27%D7%A7_%D7%A4%D7%9C%D7%90%D7%A9" target="_blank" rel="noopener">ג'אמפינג ג'ק פלאש</a> – <span class="movie-en">Jumpin' Jack Flash</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 1986 | <strong>אורך:</strong> 105 דק' | <strong>במאי:</strong> פני מרשל | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> וופי גולדברג ('הנזירה בלוז' / קולה של שנזי ב'מלך האריות').</div>
+          <div class="movie-summary"><strong>תקציר:</strong> פקידת בנק נסחפת להרפתקת ריגול לאחר שהיא מקבלת הודעת מצוקה מסוכן חשאי במחשב שלה.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9E%D7%99%D7%9C%D7%99%D7%95%D7%A0%D7%99%D7%9D" target="_blank" rel="noopener">מיליונים</a> – <span class="movie-en">Millions</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 2004 | <strong>אורך:</strong> 98 דק' | <strong>במאי:</strong> דני בויל | <strong>ארץ:</strong> בריטניה</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> אלכס אטל, לואיס מקגיבני, ג'יימס נסביט (בופור ב'ההוביט').</div>
-        <div class="movie-summary"><strong>תקציר:</strong> שני אחים מוצאים תיק מלא במיליוני לירות שטרלינג ימים לפני המעבר לאירו, ומתלבטים אם לבזבז או לתרום את הכסף.</div>
+      <div class="movie-card" data-movie="מיליונים" data-en="Millions (2004 film)">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>מיליונים</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9E%D7%99%D7%9C%D7%99%D7%95%D7%A0%D7%99%D7%9D" target="_blank" rel="noopener">מיליונים</a> – <span class="movie-en">Millions</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 2004 | <strong>אורך:</strong> 98 דק' | <strong>במאי:</strong> דני בויל | <strong>ארץ:</strong> בריטניה</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> אלכס אטל, לואיס מקגיבני, ג'יימס נסביט (בופור ב'ההוביט').</div>
+          <div class="movie-summary"><strong>תקציר:</strong> שני אחים מוצאים תיק מלא במיליוני לירות שטרלינג ימים לפני המעבר לאירו, ומתלבטים אם לבזבז או לתרום את הכסף.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9C%D7%9B%D7%A9%D7%9B%D7%A9_%D7%91%D7%9B%D7%9C%D7%91" target="_blank" rel="noopener">לכשכש בכלב</a> – <span class="movie-en">Wag the Dog</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 1997 | <strong>אורך:</strong> 97 דק' | <strong>במאי:</strong> בארי לוינסון | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> רוברט דה נירו, דסטין הופמן (קולו של שיפו ב'קונג פו פנדה'), אן הייש.</div>
-        <div class="movie-summary"><strong>תקציר:</strong> מפיק הוליוודי ויועץ פוליטי ממציאים מלחמה פיקטיבית כדי להסיח את דעת הקהל משערורייה נשיאותית.</div>
+      <div class="movie-card" data-movie="לכשכש בכלב" data-en="Wag the Dog">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>לכשכש בכלב</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9C%D7%9B%D7%A9%D7%9B%D7%A9_%D7%91%D7%9B%D7%9C%D7%91" target="_blank" rel="noopener">לכשכש בכלב</a> – <span class="movie-en">Wag the Dog</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 1997 | <strong>אורך:</strong> 97 דק' | <strong>במאי:</strong> בארי לוינסון | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> רוברט דה נירו, דסטין הופמן (קולו של שיפו ב'קונג פו פנדה'), אן הייש.</div>
+          <div class="movie-summary"><strong>תקציר:</strong> מפיק הוליוודי ויועץ פוליטי ממציאים מלחמה פיקטיבית כדי להסיח את דעת הקהל משערורייה נשיאותית.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%98%D7%99%D7%A4%D7%A9%D7%99%D7%9D_%D7%91%D7%9C%D7%99_%D7%94%D7%A4%D7%A1%D7%A7%D7%94" target="_blank" rel="noopener">טיפשים בלי הפסקה</a> – <span class="movie-en">Dumb and Dumber</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 1994 | <strong>אורך:</strong> 107 דק' | <strong>במאי:</strong> פיטר פארלי | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> ג'ים קארי ('המסכה' / ד"ר רובוטניק ב'סוניק הקיפוד' / 'הגרינץ''), ג'ף דניאלס.</div>
-        <div class="movie-summary"><strong>תקציר:</strong> שני חברים תמימים למדי יוצאים למסע חוצה ארה"ב כדי להחזיר מזוודה לאישה באספן.</div>
+      <div class="movie-card" data-movie="טיפשים בלי הפסקה" data-en="Dumb and Dumber">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>טיפשים בלי הפסקה</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%98%D7%99%D7%A4%D7%A9%D7%99%D7%9D_%D7%91%D7%9C%D7%99_%D7%94%D7%A4%D7%A1%D7%A7%D7%94" target="_blank" rel="noopener">טיפשים בלי הפסקה</a> – <span class="movie-en">Dumb and Dumber</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 1994 | <strong>אורך:</strong> 107 דק' | <strong>במאי:</strong> פיטר פארלי | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> ג'ים קארי ('המסכה' / ד"ר רובוטניק ב'סוניק הקיפוד' / 'הגרינץ''), ג'ף דניאלס.</div>
+          <div class="movie-summary"><strong>תקציר:</strong> שני חברים תמימים למדי יוצאים למסע חוצה ארה"ב כדי להחזיר מזוודה לאישה באספן.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9E%D7%A1%D7%A2_%D7%94%D7%9B%D7%96%D7%91%D7%99%D7%9D_%D7%A9%D7%9C_%D7%91%D7%99%D7%9C_%D7%95%D7%98%D7%93" target="_blank" rel="noopener">מסע הכזבים של ביל וטד</a> – <span class="movie-en">Bill &amp; Ted's Bogus Journey</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 1991 | <strong>אורך:</strong> 93 דק' | <strong>במאי:</strong> פיטר יואיט | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> קיאנו ריבס ('מטריקס' / 'ג'ון וויק' / קולו של שאדו ב'סוניק 3'), אלכס ווינטר.</div>
-        <div class="movie-summary"><strong>תקציר:</strong> ביל וטד נשלחים לעולם הבא על ידי רובוטים כפילים וצריכים לנצח את המוות כדי לחזור לחיים.</div>
+      <div class="movie-card" data-movie="מסע הכזבים של ביל וטד" data-en="Bill & Ted's Bogus Journey">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>ביל וטד</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9E%D7%A1%D7%A2_%D7%94%D7%9B%D7%96%D7%91%D7%99%D7%9D_%D7%A9%D7%9C_%D7%91%D7%99%D7%9C_%D7%95%D7%98%D7%93" target="_blank" rel="noopener">מסע הכזבים של ביל וטד</a> – <span class="movie-en">Bill &amp; Ted's Bogus Journey</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 1991 | <strong>אורך:</strong> 93 דק' | <strong>במאי:</strong> פיטר יואיט | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> קיאנו ריבס ('מטריקס' / 'ג'ון וויק' / קולו של שאדו ב'סוניק 3'), אלכס ווינטר.</div>
+          <div class="movie-summary"><strong>תקציר:</strong> ביל וטד נשלחים לעולם הבא על ידי רובוטים כפילים וצריכים לנצח את המוות כדי לחזור לחיים.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%A2%D7%95%D7%9C%D7%9E%D7%95_%D7%A9%D7%9C_%D7%95%D7%99%D7%99%D7%9F" target="_blank" rel="noopener">עולמו של ויין</a> – <span class="movie-en">Wayne's World</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 1992 | <strong>אורך:</strong> 94 דק' | <strong>במאי:</strong> פנלופי ספיריס | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> מייק מאיירס (קולו של 'שרק' / 'אוסטין פאוורס'), דנה קארווי, רוב לאו.</div>
-        <div class="movie-summary"><strong>תקציר:</strong> שני חברים מנחים תוכנית טלוויזיה מקומית ממרתף ביתם עד שמפיק מנסה להפוך אותה למסחרית.</div>
+      <div class="movie-card" data-movie="עולמו של ויין" data-en="Wayne's World (film)">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>עולמו של ויין</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%A2%D7%95%D7%9C%D7%9E%D7%95_%D7%A9%D7%9C_%D7%95%D7%99%D7%99%D7%9F" target="_blank" rel="noopener">עולמו של ויין</a> – <span class="movie-en">Wayne's World</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 1992 | <strong>אורך:</strong> 94 דק' | <strong>במאי:</strong> פנלופי ספיריס | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> מייק מאיירס (קולו של 'שרק' / 'אוסטין פאוורס'), דנה קארווי, רוב לאו.</div>
+          <div class="movie-summary"><strong>תקציר:</strong> שני חברים מנחים תוכנית טלוויזיה מקומית ממרתף ביתם עד שמפיק מנסה להפוך אותה למסחרית.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%94%D7%A9%D7%95%D7%98%D7%A8_%D7%9E%D7%91%D7%95%D7%95%D7%A8%D7%9C%D7%99_%D7%94%D7%99%D7%9C%D7%A1" target="_blank" rel="noopener">השוטר מבוורלי הילס</a> – <span class="movie-en">Beverly Hills Cop</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 1984 | <strong>אורך:</strong> 105 דק' | <strong>במאי:</strong> מרטין ברסט | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> אדי מרפי (קולו של החמור ב'שרק' / מושו ב'מולאן').</div>
-        <div class="movie-summary"><strong>תקציר:</strong> בלש משטרה שנון מדטרויט נוסע לבוורלי הילס כדי לחקור את רצח חברו.</div>
+      <div class="movie-card" data-movie="השוטר מבוורלי הילס" data-en="Beverly Hills Cop">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>השוטר מבוורלי הילס</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%94%D7%A9%D7%95%D7%98%D7%A8_%D7%9E%D7%91%D7%95%D7%95%D7%A8%D7%9C%D7%99_%D7%94%D7%99%D7%9C%D7%A1" target="_blank" rel="noopener">השוטר מבוורלי הילס</a> – <span class="movie-en">Beverly Hills Cop</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 1984 | <strong>אורך:</strong> 105 דק' | <strong>במאי:</strong> מרטין ברסט | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> אדי מרפי (קולו של החמור ב'שרק' / מושו ב'מולאן').</div>
+          <div class="movie-summary"><strong>תקציר:</strong> בלש משטרה שנון מדטרויט נוסע לבוורלי הילס כדי לחקור את רצח חברו.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%92%D7%91%D7%A8_%D7%9E%D7%99_%D7%A9%D7%9E%D7%98%D7%A4%D7%9C%D7%AA" target="_blank" rel="noopener">גבר מי שמטפלת</a> – <span class="movie-en">The Pacifier</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 2005 | <strong>אורך:</strong> 95 דק' | <strong>במאי:</strong> אדם שנקמן | <strong>ארץ:</strong> ארה"ב, קנדה</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> וין דיזל ('מהיר ועצבני' / קולו של גרוט ב'שומרי הגלקסיה'), לורן גרהאם ('בנות גילמור').</div>
-        <div class="movie-summary"><strong>תקציר:</strong> לוחם קומנדו קשוח מקבל משימה לשמור על חמישה ילדים של מדען שנרצח.</div>
+      <div class="movie-card" data-movie="גבר מי שמטפלת" data-en="The Pacifier">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>גבר מי שמטפלת</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%92%D7%91%D7%A8_%D7%9E%D7%99_%D7%A9%D7%9E%D7%98%D7%A4%D7%9C%D7%AA" target="_blank" rel="noopener">גבר מי שמטפלת</a> – <span class="movie-en">The Pacifier</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 2005 | <strong>אורך:</strong> 95 דק' | <strong>במאי:</strong> אדם שנקמן | <strong>ארץ:</strong> ארה"ב, קנדה</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> וין דיזל ('מהיר ועצבני' / קולו של גרוט ב'שומרי הגלקסיה'), לורן גרהאם ('בנות גילמור').</div>
+          <div class="movie-summary"><strong>תקציר:</strong> לוחם קומנדו קשוח מקבל משימה לשמור על חמישה ילדים של מדען שנרצח.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%94%D7%90%D7%97%D7%99%D7%9D_%D7%A1%D7%95%D7%A4%D7%A8_%D7%9E%D7%A8%D7%99%D7%95_(%D7%A1%D7%A8%D7%98)" target="_blank" rel="noopener">האחים סופר מריו</a> – <span class="movie-en">Super Mario Bros. / The Super Mario Bros. Movie</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 1993 / 2023 | <strong>אורך:</strong> 104 / 92 דק' | <strong>במאי:</strong> רוקי מורטון ואנאבל ג'נקל (1993) / אהרון הורבאת' ומייקל ג'לניק (2023) | <strong>ארץ:</strong> ארה"ב, יפן</div>
-        <div class="movie-cast"><strong>שחקנים בולטים (1993):</strong> בוב הוסקינס, ג'ון לגויזאמו (סיד ב'עידן הקרח' / ברונו ב'אנקאנטו'). <strong>שחקנים בולטים / מדבבים (2023):</strong> כריס פראט (סטאר-לורד ב'שומרי הגלקסיה'), ג'ק בלאק (באוזר), אניה טיילור-ג'וי ('גמביט המלכה').</div>
-        <div class="movie-summary"><strong>תקציר:</strong> שני אחים שרברבים נשאבים לממלכה פנטסטית ויוצאים להציל את המצב.</div>
+      <div class="movie-card" data-movie="האחים סופר מריו" data-en="The Super Mario Bros. Movie">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>האחים סופר מריו</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%94%D7%90%D7%97%D7%99%D7%9D_%D7%A1%D7%95%D7%A4%D7%A8_%D7%9E%D7%A8%D7%99%D7%95_(%D7%A1%D7%A8%D7%98)" target="_blank" rel="noopener">האחים סופר מריו</a> – <span class="movie-en">Super Mario Bros. / The Super Mario Bros. Movie</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 1993 / 2023 | <strong>אורך:</strong> 104 / 92 דק' | <strong>במאי:</strong> רוקי מורטון ואנאבל ג'נקל (1993) / אהרון הורבאת' ומייקל ג'לניק (2023) | <strong>ארץ:</strong> ארה"ב, יפן</div>
+          <div class="movie-cast"><strong>שחקנים בולטים (1993):</strong> בוב הוסקינס, ג'ון לגויזאמו (סיד ב'עידן הקרח' / ברונו ב'אנקאנטו'). <strong>שחקנים בולטים / מדבבים (2023):</strong> כריס פראט (סטאר-לורד ב'שומרי הגלקסיה'), ג'ק בלאק (באוזר), אניה טיילור-ג'וי ('גמביט המלכה').</div>
+          <div class="movie-summary"><strong>תקציר:</strong> שני אחים שרברבים נשאבים לממלכה פנטסטית ויוצאים להציל את המצב.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%93%D7%95%D7%92%D7%9E%D7%94_(%D7%A1%D7%A8%D7%98)" target="_blank" rel="noopener">דוגמה</a> – <span class="movie-en">Dogma</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 1999 | <strong>אורך:</strong> 130 דק' | <strong>במאי:</strong> קווין סמית' | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> בן אפלק ('באטמן'), מאט דיימון ('להציל את מארק ווטני' / 'תור: ראגנארוק'), אלן ריקמן (סנייפ ב'הארי פוטר'), כריס רוק (מרטי ב'מדגסקר').</div>
-        <div class="movie-summary"><strong>תקציר:</strong> שני מלאכים מגורשים מנסים לנצל פרצה דתית כדי לחזור לגן עדן, מה שעלול להשמיד את היקום.</div>
+      <div class="movie-card" data-movie="דוגמה" data-en="Dogma (film)">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>דוגמה</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%93%D7%95%D7%92%D7%9E%D7%94_(%D7%A1%D7%A8%D7%98)" target="_blank" rel="noopener">דוגמה</a> – <span class="movie-en">Dogma</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 1999 | <strong>אורך:</strong> 130 דק' | <strong>במאי:</strong> קווין סמית' | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> בן אפלק ('באטמן'), מאט דיימון ('להציל את מארק ווטני' / 'תור: ראגנארוק'), אלן ריקמן (סנייפ ב'הארי פוטר'), כריס רוק (מרטי ב'מדגסקר').</div>
+          <div class="movie-summary"><strong>תקציר:</strong> שני מלאכים מגורשים מנסים לנצל פרצה דתית כדי לחזור לגן עדן, מה שעלול להשמיד את היקום.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%93%D7%95%D7%A7%D7%98%D7%95%D7%A8_%D7%93%D7%95%D7%9C%D7%99%D7%98%D7%9C_(%D7%A1%D7%A8%D7%98,_1998)" target="_blank" rel="noopener">דוקטור דוליטל</a> – <span class="movie-en">Dr. Dolittle</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 1998 | <strong>אורך:</strong> 85 דק' | <strong>במאי:</strong> בטי תומאס | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> אדי מרפי (החמור ב'שרק' / מושו ב'מולאן'), כריס רוק (מרטי ב'מדגסקר').</div>
-        <div class="movie-summary"><strong>תקציר:</strong> רופא מגלה שהוא מסוגל לשמוע ולהבין בעלי חיים.</div>
+      <div class="movie-card" data-movie="דוקטור דוליטל" data-en="Dr. Dolittle (1998 film)">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>דוקטור דוליטל</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%93%D7%95%D7%A7%D7%98%D7%95%D7%A8_%D7%93%D7%95%D7%9C%D7%99%D7%98%D7%9C_(%D7%A1%D7%A8%D7%98,_1998)" target="_blank" rel="noopener">דוקטור דוליטל</a> – <span class="movie-en">Dr. Dolittle</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 1998 | <strong>אורך:</strong> 85 דק' | <strong>במאי:</strong> בטי תומאס | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> אדי מרפי (החמור ב'שרק' / מושו ב'מולאן'), כריס רוק (מרטי ב'מדגסקר').</div>
+          <div class="movie-summary"><strong>תקציר:</strong> רופא מגלה שהוא מסוגל לשמוע ולהבין בעלי חיים.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%94%D7%A0%D7%A9%D7%99%D7%9D_%D7%A9%D7%9C_%D7%93%22%D7%A8_%D7%98%D7%99" target="_blank" rel="noopener">הנשים של ד"ר טי</a> – <span class="movie-en">Dr. T &amp; the Women</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 2000 | <strong>אורך:</strong> 122 דק' | <strong>במאי:</strong> רוברט אלטמן | <strong>ארץ:</strong> ארה"ב, גרמניה</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> ריצ'רד גיר ('אישה יפה'), הלן האנט, קייט הדסון, ליב טיילר (ארוון ב'שר הטבעות').</div>
-        <div class="movie-summary"><strong>תקציר:</strong> רופא נשים אהוב בדאלאס מוקף בנשות משפחתו ובלקוחותיו בחייו התוססים.</div>
+      <div class="movie-card" data-movie="הנשים של ד&quot;ר טי" data-en="Dr. T &amp; the Women">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>הנשים של ד"ר טי</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%94%D7%A0%D7%A9%D7%99%D7%9D_%D7%A9%D7%9C_%D7%93%22%D7%A8_%D7%98%D7%99" target="_blank" rel="noopener">הנשים של ד"ר טי</a> – <span class="movie-en">Dr. T &amp; the Women</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 2000 | <strong>אורך:</strong> 122 דק' | <strong>במאי:</strong> רוברט אלטמן | <strong>ארץ:</strong> ארה"ב, גרמניה</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> ריצ'רד גיר ('אישה יפה'), הלן האנט, קייט הדסון, ליב טיילר (ארוון ב'שר הטבעות').</div>
+          <div class="movie-summary"><strong>תקציר:</strong> רופא נשים אהוב בדאלאס מוקף בנשות משפחתו ובלקוחותיו בחייו התוססים.</div>
+        </div>
       </div>
 
       <h3 class="genre-title">😱 אימה ומותחן</h3>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%94%D7%90%D7%9C%D7%99%D7%99%D7%9F_(%D7%A1%D7%A8%D7%98)" target="_blank" rel="noopener">הנוסע השמיני</a> – <span class="movie-en">Alien</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 1979 | <strong>אורך:</strong> 117 דק' | <strong>במאי:</strong> רידלי סקוט | <strong>ארץ:</strong> ארה"ב, בריטניה</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> סיגורני ויבר ('אווטאר'), טום סקריט, ג'ון הרט (אוליבנדר ב'הארי פוטר').</div>
-        <div class="movie-summary"><strong>תקציר:</strong> צוות ספינת חלל מסחרית נתקל ביצור חייזרי קטלני לאחר שהם עונים לאות מצוקה.</div>
+      <div class="movie-card" data-movie="הנוסע השמיני" data-en="Alien (film)">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>הנוסע השמיני</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%94%D7%90%D7%9C%D7%99%D7%99%D7%9F_(%D7%A1%D7%A8%D7%98)" target="_blank" rel="noopener">הנוסע השמיני</a> – <span class="movie-en">Alien</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 1979 | <strong>אורך:</strong> 117 דק' | <strong>במאי:</strong> רידלי סקוט | <strong>ארץ:</strong> ארה"ב, בריטניה</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> סיגורני ויבר ('אווטאר'), טום סקריט, ג'ון הרט (אוליבנדר ב'הארי פוטר').</div>
+          <div class="movie-summary"><strong>תקציר:</strong> צוות ספינת חלל מסחרית נתקל ביצור חייזרי קטלני לאחר שהם עונים לאות מצוקה.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9E%D7%9C%D7%AA%D7%A2%D7%95%D7%AA_(%D7%A1%D7%A8%D7%98)" target="_blank" rel="noopener">מלתעות</a> – <span class="movie-en">Jaws</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 1975 | <strong>אורך:</strong> 124 דק' | <strong>במאי:</strong> סטיבן ספילברג | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> רוי שיידר, רוברט שו, ריצ'רד דרייפוס.</div>
-        <div class="movie-summary"><strong>תקציר:</strong> עמלץ לבן ענק מטיל אימה על עיירת חוף שלווה, ושלישייה נחושה יוצאת לצוד אותו.</div>
+      <div class="movie-card" data-movie="מלתעות" data-en="Jaws (film)">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>מלתעות</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9E%D7%9C%D7%AA%D7%A2%D7%95%D7%AA_(%D7%A1%D7%A8%D7%98)" target="_blank" rel="noopener">מלתעות</a> – <span class="movie-en">Jaws</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 1975 | <strong>אורך:</strong> 124 דק' | <strong>במאי:</strong> סטיבן ספילברג | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> רוי שיידר, רוברט שו, ריצ'רד דרייפוס.</div>
+          <div class="movie-summary"><strong>תקציר:</strong> עמלץ לבן ענק מטיל אימה על עיירת חוף שלווה, ושלישייה נחושה יוצאת לצוד אותו.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%97%D7%A0%D7%95%D7%AA_%D7%A7%D7%98%D7%A0%D7%94_%D7%95%D7%9E%D7%98%D7%A8%D7%99%D7%A4%D7%94_(%D7%A1%D7%A8%D7%98,_1986)" target="_blank" rel="noopener">חנות קטנה ומטריפה</a> – <span class="movie-en">Little Shop of Horrors</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 1986 | <strong>אורך:</strong> 94 דק' | <strong>במאי:</strong> פרנק אוז | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> ריק מורניס ('מותק, הילדים התכווצו' / 'מכסחי השדים'), סטיב מרטין ('הפנתר הוורוד' / 'רק רוצחים בבניין'), ביל מארי ('מכסחי השדים').</div>
-        <div class="movie-summary"><strong>תקציר:</strong> עובד חנות פרחים ביישן מגדל צמח מסתורי שמתברר כטורף הדורש דם אנושי (מחזמר).</div>
+      <div class="movie-card" data-movie="חנות קטנה ומטריפה" data-en="Little Shop of Horrors (1986 film)">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>חנות קטנה ומטריפה</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%97%D7%A0%D7%95%D7%AA_%D7%A7%D7%98%D7%A0%D7%94_%D7%95%D7%9E%D7%98%D7%A8%D7%99%D7%A4%D7%94_(%D7%A1%D7%A8%D7%98,_1986)" target="_blank" rel="noopener">חנות קטנה ומטריפה</a> – <span class="movie-en">Little Shop of Horrors</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 1986 | <strong>אורך:</strong> 94 דק' | <strong>במאי:</strong> פרנק אוז | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> ריק מורניס ('מותק, הילדים התכווצו' / 'מכסחי השדים'), סטיב מרטין ('הפנתר הוורוד' / 'רק רוצחים בבניין'), ביל מארי ('מכסחי השדים').</div>
+          <div class="movie-summary"><strong>תקציר:</strong> עובד חנות פרחים ביישן מגדל צמח מסתורי שמתברר כטורף הדורש דם אנושי (מחזמר).</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%A6%D7%91%D7%90_%D7%94%D7%90%D7%95%D7%A4%D7%9C" target="_blank" rel="noopener">צבא האופל</a> – <span class="movie-en">Army of Darkness</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 1992 | <strong>אורך:</strong> 81 דק' | <strong>במאי:</strong> סם ריימי | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> ברוס קמפבל (מופיע בהופעות אורח בטרילוגיית 'ספיידרמן' של טובי מגווייר).</div>
-        <div class="movie-summary"><strong>תקציר:</strong> אש נשאב בחזרה לימי הביניים ונאלץ להילחם בצבא השדים עם מסור חשמלי ורובה ציד.</div>
+      <div class="movie-card" data-movie="צבא האופל" data-en="Army of Darkness">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>צבא האופל</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%A6%D7%91%D7%90_%D7%94%D7%90%D7%95%D7%A4%D7%9C" target="_blank" rel="noopener">צבא האופל</a> – <span class="movie-en">Army of Darkness</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 1992 | <strong>אורך:</strong> 81 דק' | <strong>במאי:</strong> סם ריימי | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> ברוס קמפבל (מופיע בהופעות אורח בטרילוגיית 'ספיידרמן' של טובי מגווייר).</div>
+          <div class="movie-summary"><strong>תקציר:</strong> אש נשאב בחזרה לימי הביניים ונאלץ להילחם בצבא השדים עם מסור חשמלי ורובה ציד.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%93%D7%A8%D7%A7%D7%95%D7%9C%D7%94_(%D7%A1%D7%A8%D7%98,_1992)" target="_blank" rel="noopener">דרקולה</a> – <span class="movie-en">Bram Stoker's Dracula</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 1992 | <strong>אורך:</strong> 128 דק' | <strong>במאי:</strong> פרנסיס פורד קופולה | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> גארי אולדמן (סיריוס בלק ב'הארי פוטר' / גורדון ב'באטמן'), וינונה ריידר ('דברים מוזרים'), קיאנו ריבס ('מטריקס' / 'סוניק 3'), אנתוני הופקינס (אודין ב'תור').</div>
-        <div class="movie-summary"><strong>תקציר:</strong> סיפורו הקלאסי של הרוזן דרקולה המגיע ללונדון בחיפוש אחר אהובתו האבודה.</div>
+      <div class="movie-card" data-movie="דרקולה" data-en="Bram Stoker's Dracula (1992 film)">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>דרקולה</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%93%D7%A8%D7%A7%D7%95%D7%9C%D7%94_(%D7%A1%D7%A8%D7%98,_1992)" target="_blank" rel="noopener">דרקולה</a> – <span class="movie-en">Bram Stoker's Dracula</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 1992 | <strong>אורך:</strong> 128 דק' | <strong>במאי:</strong> פרנסיס פורד קופולה | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> גארי אולדמן (סיריוס בלק ב'הארי פוטר' / גורדון ב'באטמן'), וינונה ריידר ('דברים מוזרים'), קיאנו ריבס ('מטריקס' / 'סוניק 3'), אנתוני הופקינס (אודין ב'תור').</div>
+          <div class="movie-summary"><strong>תקציר:</strong> סיפורו הקלאסי של הרוזן דרקולה המגיע ללונדון בחיפוש אחר אהובתו האבודה.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%90%D7%95%D7%A9%D7%9F_11" target="_blank" rel="noopener">אושן 11</a> – <span class="movie-en">Ocean's Eleven</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 2001 | <strong>אורך:</strong> 116 דק' | <strong>במאי:</strong> סטיבן סודרברג | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> ג'ורג' קלוני, בראד פיט, מאט דיימון, ג'וליה רוברטס.</div>
-        <div class="movie-summary"><strong>תקציר:</strong> דני אושן מגייס צוות של 11 נוכלים מומחים לשוד מתוחכם בשלושה בתי קזינו בלאס וגאס.</div>
+      <div class="movie-card" data-movie="אושן 11" data-en="Ocean's Eleven">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>אושן 11</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%90%D7%95%D7%A9%D7%9F_11" target="_blank" rel="noopener">אושן 11</a> – <span class="movie-en">Ocean's Eleven</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 2001 | <strong>אורך:</strong> 116 דק' | <strong>במאי:</strong> סטיבן סודרברג | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> ג'ורג' קלוני, בראד פיט, מאט דיימון, ג'וליה רוברטס.</div>
+          <div class="movie-summary"><strong>תקציר:</strong> דני אושן מגייס צוות של 11 נוכלים מומחים לשוד מתוחכם בשלושה בתי קזינו בלאס וגאס.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%94%D7%98%D7%99%D7%A1%D7%94_(%D7%A1%D7%A8%D7%98,_2005)" target="_blank" rel="noopener">הטיסה</a> – <span class="movie-en">Flightplan</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 2005 | <strong>אורך:</strong> 98 דק' | <strong>במאי:</strong> רוברט שונטקה | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> ג'ודי פוסטר ('שתיקת הכבשים'), פיטר סארסגארד, שון בין (בורומיר ב'שר הטבעות' / נד סטארק ב'משחקי הכס').</div>
-        <div class="movie-summary"><strong>תקציר:</strong> בתה הקטנה של מהנדסת מטוסים נעלמת לפתע באמצע טיסה, ואיש לא מאמין שהיא בכלל עלתה עליה.</div>
+      <div class="movie-card" data-movie="הטיסה" data-en="Flightplan">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>הטיסה</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%94%D7%98%D7%99%D7%A1%D7%94_(%D7%A1%D7%A8%D7%98,_2005)" target="_blank" rel="noopener">הטיסה</a> – <span class="movie-en">Flightplan</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 2005 | <strong>אורך:</strong> 98 דק' | <strong>במאי:</strong> רוברט שונטקה | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> ג'ודי פוסטר ('שתיקת הכבשים'), פיטר סארסגארד, שון בין (בורומיר ב'שר הטבעות' / נד סטארק ב'משחקי הכס').</div>
+          <div class="movie-summary"><strong>תקציר:</strong> בתה הקטנה של מהנדסת מטוסים נעלמת לפתע באמצע טיסה, ואיש לא מאמין שהיא בכלל עלתה עליה.</div>
+        </div>
       </div>
 
       <h3 class="genre-title">🎭 דרמה, מוזיקה ופנטזיה</h3>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%97%D7%95%D7%9E%D7%95%D7%AA_%D7%A9%D7%9C_%D7%AA%D7%A7%D7%95%D7%95%D7%94" target="_blank" rel="noopener">חומות של תקווה</a> – <span class="movie-en">The Shawshank Redemption</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 1994 | <strong>אורך:</strong> 142 דק' | <strong>במאי:</strong> פרנק דרבונט | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> טים רובינס, מורגן פרימן ('ברוס הגדול מכולם' / לושיוס פוקס ב'באטמן').</div>
-        <div class="movie-summary"><strong>תקציר:</strong> בנקאי שנשלח למאסר עולם על פשע שלא ביצע בונה חברות אמיצה ומתכנן דרך לחופש.</div>
+      <div class="movie-card" data-movie="חומות של תקווה" data-en="The Shawshank Redemption">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>חומות של תקווה</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%97%D7%95%D7%9E%D7%95%D7%AA_%D7%A9%D7%9C_%D7%AA%D7%A7%D7%95%D7%95%D7%94" target="_blank" rel="noopener">חומות של תקווה</a> – <span class="movie-en">The Shawshank Redemption</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 1994 | <strong>אורך:</strong> 142 דק' | <strong>במאי:</strong> פרנק דרבונט | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> טים רובינס, מורגן פרימן ('ברוס הגדול מכולם' / לושיוס פוקס ב'באטמן').</div>
+          <div class="movie-summary"><strong>תקציר:</strong> בנקאי שנשלח למאסר עולם על פשע שלא ביצע בונה חברות אמיצה ומתכנן דרך לחופש.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%90%D7%A0%D7%99_%D7%95%D7%94%D7%97%D7%91%D7%A8%27%D7%94" target="_blank" rel="noopener">אני והחבר'ה</a> – <span class="movie-en">Stand by Me</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 1986 | <strong>אורך:</strong> 89 דק' | <strong>במאי:</strong> רוב ריינר | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> ויל ויטון ('המפץ הגדול'), ריבר פיניקס, קורי פלדמן, ג'רי אוקונל, קיפר סאת'רלנד.</div>
-        <div class="movie-summary"><strong>תקציר:</strong> ארבעה חברים צעירים יוצאים למסע קיץ בסוף שנות ה-50 כדי לחפש גופת נער נעדר.</div>
+      <div class="movie-card" data-movie="אני והחבר'ה" data-en="Stand by Me (film)">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>אני והחבר'ה</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%90%D7%A0%D7%99_%D7%95%D7%94%D7%97%D7%91%D7%A8%27%D7%94" target="_blank" rel="noopener">אני והחבר'ה</a> – <span class="movie-en">Stand by Me</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 1986 | <strong>אורך:</strong> 89 דק' | <strong>במאי:</strong> רוב ריינר | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> ויל ויטון ('המפץ הגדול'), ריבר פיניקס, קורי פלדמן, ג'רי אוקונל, קיפר סאת'רלנד.</div>
+          <div class="movie-summary"><strong>תקציר:</strong> ארבעה חברים צעירים יוצאים למסע קיץ בסוף שנות ה-50 כדי לחפש גופת נער נעדר.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9B%D7%91%D7%99%D7%A9_60_(%D7%A1%D7%A8%D7%98)" target="_blank" rel="noopener">כביש 60</a> – <span class="movie-en">Interstate 60</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 2002 | <strong>אורך:</strong> 116 דק' | <strong>במאי:</strong> בוב גייל | <strong>ארץ:</strong> ארה"ב, קנדה</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> ג'יימס מרסדן (סייקלופס ב'אקס-מן' / טום ווקאוסקי ב'סוניק הקיפוד'), גארי אולדמן (סיריוס בלק ב'הארי פוטר'), מייקל ג'יי פוקס (מרטי מקפליי ב'בחזרה לעתיד'), כריסטופר לויד (דוק בראון ב'בחזרה לעתיד').</div>
-        <div class="movie-summary"><strong>תקציר:</strong> צעיר המחפש כיוון בחיים יוצא למסע בכביש פנטסטי שאינו מופיע במפות.</div>
+      <div class="movie-card" data-movie="כביש 60" data-en="Interstate 60">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>כביש 60</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9B%D7%91%D7%99%D7%A9_60_(%D7%A1%D7%A8%D7%98)" target="_blank" rel="noopener">כביש 60</a> – <span class="movie-en">Interstate 60</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 2002 | <strong>אורך:</strong> 116 דק' | <strong>במאי:</strong> בוב גייל | <strong>ארץ:</strong> ארה"ב, קנדה</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> ג'יימס מרסדן (סייקלופס ב'אקס-מן' / טום ווקאוסקי ב'סוניק הקיפוד'), גארי אולדמן (סיריוס בלק ב'הארי פוטר'), מייקל ג'יי פוקס (מרטי מקפליי ב'בחזרה לעתיד'), כריסטופר לויד (דוק בראון ב'בחזרה לעתיד').</div>
+          <div class="movie-summary"><strong>תקציר:</strong> צעיר המחפש כיוון בחיים יוצא למסע בכביש פנטסטי שאינו מופיע במפות.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%A8%D7%93%D7%99%D7%95_%D7%97%D7%96%D7%A7" target="_blank" rel="noopener">רדיו חזק</a> – <span class="movie-en">Pump Up the Volume</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 1990 | <strong>אורך:</strong> 102 דק' | <strong>במאי:</strong> אלן מויל | <strong>ארץ:</strong> ארה"ב, קנדה</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> כריסטיאן סלייטר ('מר רובוט'), סמנתה מתיס.</div>
-        <div class="movie-summary"><strong>תקציר:</strong> נער מופנם באריזונה משדר בלילות תחנת רדיו פיראטית פרועה המציתה מרד בתיכון.</div>
+      <div class="movie-card" data-movie="רדיו חזק" data-en="Pump Up the Volume (film)">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>רדיו חזק</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%A8%D7%93%D7%99%D7%95_%D7%97%D7%96%D7%A7" target="_blank" rel="noopener">רדיו חזק</a> – <span class="movie-en">Pump Up the Volume</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 1990 | <strong>אורך:</strong> 102 דק' | <strong>במאי:</strong> אלן מויל | <strong>ארץ:</strong> ארה"ב, קנדה</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> כריסטיאן סלייטר ('מר רובוט'), סמנתה מתיס.</div>
+          <div class="movie-summary"><strong>תקציר:</strong> נער מופנם באריזונה משדר בלילות תחנת רדיו פיראטית פרועה המציתה מרד בתיכון.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%95%D7%95%D7%99%D7%A8%D7%93:_%D7%A1%D7%99%D7%A4%D7%95%D7%A8%D7%95_%D7%A9%D7%9C_%D7%90%D7%9C_%D7%99%D7%A0%D7%A7%D7%95%D7%91%D7%99%D7%A7" target="_blank" rel="noopener">ווירד: סיפורו של אל ינקוביק</a> – <span class="movie-en">Weird: The Al Yankovic Story</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 2022 | <strong>אורך:</strong> 108 דק' | <strong>במאי:</strong> אריק אפל | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> דניאל רדקליף ('הארי פוטר'), אוון רייצ'ל ווד ('ווסטוורלד'), ריין ווילסון (דווייט ב'המשרד').</div>
-        <div class="movie-summary"><strong>תקציר:</strong> ביוגרפיה פרודית וקומית על הקריירה של המוזיקאי ווירד אל ינקוביק.</div>
+      <div class="movie-card" data-movie="ווירד: סיפורו של אל ינקוביק" data-en="Weird: The Al Yankovic Story">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>ווירד אל</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%95%D7%95%D7%99%D7%A8%D7%93:_%D7%A1%D7%99%D7%A4%D7%95%D7%A8%D7%95_%D7%A9%D7%9C_%D7%90%D7%9C_%D7%99%D7%A0%D7%A7%D7%95%D7%91%D7%99%D7%A7" target="_blank" rel="noopener">ווירד: סיפורו של אל ינקוביק</a> – <span class="movie-en">Weird: The Al Yankovic Story</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 2022 | <strong>אורך:</strong> 108 דק' | <strong>במאי:</strong> אריק אפל | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> דניאל רדקליף ('הארי פוטר'), אוון רייצ'ל ווד ('ווסטוורלד'), ריין ווילסון (דווייט ב'המשרד').</div>
+          <div class="movie-summary"><strong>תקציר:</strong> ביוגרפיה פרודית וקומית על הקריירה של המוזיקאי ווירד אל ינקוביק.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%A8%D7%A4%D7%A1%D7%95%D7%93%D7%99%D7%94_%D7%91%D7%95%D7%94%D7%9E%D7%99%D7%AA_(%D7%A1%D7%A8%D7%98)" target="_blank" rel="noopener">רפסודיה בוהמית</a> – <span class="movie-en">Bohemian Rhapsody</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 2018 | <strong>אורך:</strong> 134 דק' | <strong>במאי:</strong> בריאן סינגר | <strong>ארץ:</strong> בריטניה, ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> רמי מאלק ('מר רובוט' / פרעה ב'לילה מוטרף במוזיאון'), גווילים לי, בן הארדי.</div>
-        <div class="movie-summary"><strong>תקציר:</strong> סיפור עלייתה של להקת הרוק קווין ושל הסולן האגדי פרדי מרקורי.</div>
+      <div class="movie-card" data-movie="רפסודיה בוהמית" data-en="Bohemian Rhapsody (film)">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>רפסודיה בוהמית</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%A8%D7%A4%D7%A1%D7%95%D7%93%D7%99%D7%94_%D7%91%D7%95%D7%94%D7%9E%D7%99%D7%AA_(%D7%A1%D7%A8%D7%98)" target="_blank" rel="noopener">רפסודיה בוהמית</a> – <span class="movie-en">Bohemian Rhapsody</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 2018 | <strong>אורך:</strong> 134 דק' | <strong>במאי:</strong> בריאן סינגר | <strong>ארץ:</strong> בריטניה, ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> רמי מאלק ('מר רובוט' / פרעה ב'לילה מוטרף במוזיאון'), גווילים לי, בן הארדי.</div>
+          <div class="movie-summary"><strong>תקציר:</strong> סיפור עלייתה של להקת הרוק קווין ושל הסולן האגדי פרדי מרקורי.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%94%D7%90%D7%97%D7%99%D7%9D_%D7%91%D7%9C%D7%95%D7%96_(%D7%A1%D7%A8%D7%98)" target="_blank" rel="noopener">האחים בלוז</a> – <span class="movie-en">The Blues Brothers</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 1980 | <strong>אורך:</strong> 133 דק' | <strong>במאי:</strong> ג'ון לנדיס | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> ג'ון בלושי, דן אקרויד ('מכסחי השדים'), קארי פישר (הנסיכה ליה ב'מלחמת הכוכבים'), ארית'ה פרנקלין.</div>
-        <div class="movie-summary"><strong>תקציר:</strong> שני אחים מאחדים מחדש את להקת הבלוז שלהם כדי להציל את בית היתומים שבו גדלו.</div>
+      <div class="movie-card" data-movie="האחים בלוז" data-en="The Blues Brothers (film)">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>האחים בלוז</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%94%D7%90%D7%97%D7%99%D7%9D_%D7%91%D7%9C%D7%95%D7%96_(%D7%A1%D7%A8%D7%98)" target="_blank" rel="noopener">האחים בלוז</a> – <span class="movie-en">The Blues Brothers</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 1980 | <strong>אורך:</strong> 133 דק' | <strong>במאי:</strong> ג'ון לנדיס | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> ג'ון בלושי, דן אקרויד ('מכסחי השדים'), קארי פישר (הנסיכה ליה ב'מלחמת הכוכבים'), ארית'ה פרנקלין.</div>
+          <div class="movie-summary"><strong>תקציר:</strong> שני אחים מאחדים מחדש את להקת הבלוז שלהם כדי להציל את בית היתומים שבו גדלו.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%A2%D7%99%D7%A8_%D7%A9%D7%9C_%D7%9E%D7%9C%D7%90%D7%9B%D7%99%D7%9D_(%D7%A1%D7%A8%D7%98)" target="_blank" rel="noopener">עיר של מלאכים</a> – <span class="movie-en">City of Angels</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 1998 | <strong>אורך:</strong> 114 דק' | <strong>במאי:</strong> בראד סילברלינג | <strong>ארץ:</strong> ארה"ב, גרמניה</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> ניקולס קייג' (ספיידרמן נואר ב'ספיידרמן: ממד העכביש'), מג ריאן ('כשהארי פגש את סאלי').</div>
-        <div class="movie-summary"><strong>תקציר:</strong> מלאך המלווה נשמות מתאהב במנתחת ובוחן את המחיר של הפיכה לבן אנוש.</div>
+      <div class="movie-card" data-movie="עיר של מלאכים" data-en="City of Angels (film)">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>עיר של מלאכים</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%A2%D7%99%D7%A8_%D7%A9%D7%9C_%D7%9E%D7%9C%D7%90%D7%9B%D7%99%D7%9D_(%D7%A1%D7%A8%D7%98)" target="_blank" rel="noopener">עיר של מלאכים</a> – <span class="movie-en">City of Angels</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 1998 | <strong>אורך:</strong> 114 דק' | <strong>במאי:</strong> בראד סילברלינג | <strong>ארץ:</strong> ארה"ב, גרמניה</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> ניקולס קייג' (ספיידרמן נואר ב'ספיידרמן: ממד העכביש'), מג ריאן ('כשהארי פגש את סאלי').</div>
+          <div class="movie-summary"><strong>תקציר:</strong> מלאך המלווה נשמות מתאהב במנתחת ובוחן את המחיר של הפיכה לבן אנוש.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9B%D7%95%D7%9B%D7%91_%D7%A0%D7%95%D7%9C%D7%93_(%D7%A1%D7%A8%D7%98,_2018)" target="_blank" rel="noopener">כוכב נולד</a> – <span class="movie-en">A Star Is Born (גרסת 2018 וגרסאות קלאסיות)</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 2018 (ובגרסה הקלאסית: 1976) | <strong>אורך:</strong> 136 דק' (1976: 140 דק') | <strong>במאי:</strong> בראדלי קופר (1976: פרנק פירסון) | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> ליידי גאגא ובראדלי קופר (קולו של רוקט ב'שומרי הגלקסיה'); ברברה סטרייסנד וכריס כריסטופרסון (1976); ג'ודי גרלנד (דורותי מ'הקוסם מארץ עוץ') וג'יימס מייסון (1954).</div>
-        <div class="movie-summary"><strong>תקציר:</strong> סיפור האהבה הקלאסי על מוזיקאי מצליח המתמודד עם התמכרויות ומגלה זמרת צעירה ומוכשרת שהופכת לכוכבת ענק. (קיימות 4 גרסאות קולנועיות – גרסת 2018 עם ליידי גאגא וגרסת 1976 האיקונית עם ברברה סטרייסנד הן הבולטות שבהן).</div>
+      <div class="movie-card" data-movie="כוכב נולד" data-en="A Star Is Born (2018 film)">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>כוכב נולד</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9B%D7%95%D7%9B%D7%91_%D7%A0%D7%95%D7%9C%D7%93_(%D7%A1%D7%A8%D7%98,_2018)" target="_blank" rel="noopener">כוכב נולד</a> – <span class="movie-en">A Star Is Born (גרסת 2018 וגרסאות קלאסיות)</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 2018 (ובגרסה הקלאסית: 1976) | <strong>אורך:</strong> 136 דק' (1976: 140 דק') | <strong>במאי:</strong> בראדלי קופר (1976: פרנק פירסון) | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> ליידי גאגא ובראדלי קופר (קולו של רוקט ב'שומרי הגלקסיה'); ברברה סטרייסנד וכריס כריסטופרסון (1976); ג'ודי גרלנד (דורותי מ'הקוסם מארץ עוץ') וג'יימס מייסון (1954).</div>
+          <div class="movie-summary"><strong>תקציר:</strong> סיפור האהבה הקלאסי על מוזיקאי מצליח המתמודד עם התמכרויות ומגלה זמרת צעירה ומוכשרת שהופכת לכוכבת ענק. (קיימות 4 גרסאות קולנועיות – גרסת 2018 עם ליידי גאגא וגרסת 1976 האיקונית עם ברברה סטרייסנד הן הבולטות שבהן).</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9E%D7%99%D7%99%D7%9B%D7%9C_(%D7%A1%D7%A8%D7%98,_1996)" target="_blank" rel="noopener">מייקל</a> – <span class="movie-en">Michael</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 1996 | <strong>אורך:</strong> 105 דק' | <strong>במאי:</strong> נורה אפרון | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> ג'ון טרבולטה ('גריז' / 'ספרות זולה'), אנדי מקדואל, וויליאם הרט (ת'דיאוס רוס ב'הנוקמים' / 'קפטן אמריקה').</div>
-        <div class="movie-summary"><strong>תקציר:</strong> עיתונאים יוצאים לסקר אישה הטוענת שהיא מארחת את המלאך מיכאל בדמות אדם אוהב הנאה.</div>
+      <div class="movie-card" data-movie="מייקל" data-en="Michael (1996 film)">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>מייקל</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9E%D7%99%D7%99%D7%9B%D7%9C_(%D7%A1%D7%A8%D7%98,_1996)" target="_blank" rel="noopener">מייקל</a> – <span class="movie-en">Michael</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 1996 | <strong>אורך:</strong> 105 דק' | <strong>במאי:</strong> נורה אפרון | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> ג'ון טרבולטה ('גריז' / 'ספרות זולה'), אנדי מקדואל, וויליאם הרט (ת'דיאוס רוס ב'הנוקמים' / 'קפטן אמריקה').</div>
+          <div class="movie-summary"><strong>תקציר:</strong> עיתונאים יוצאים לסקר אישה הטוענת שהיא מארחת את המלאך מיכאל בדמות אדם אוהב הנאה.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9C%D7%92%D7%A2%D7%AA_%D7%91%D7%99%D7%95%D7%A4%D7%99" target="_blank" rel="noopener">לגעת ביופי</a> – <span class="movie-en">Bright Star</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 2009 | <strong>אורך:</strong> 109 דק' | <strong>במאי:</strong> ג'יין קמפיון | <strong>ארץ:</strong> בריטניה, אוסטרליה, צרפת</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> אבי קורניש, בן וישו (קולו של הדוב 'פדינגטון' / Q ב'ג'יימס בונד').</div>
-        <div class="movie-summary"><strong>תקציר:</strong> דרמה על חייו והתקופה הרומנטית של המשורר הבריטי ג'ון קיטס ופאני בראון.</div>
+      <div class="movie-card" data-movie="לגעת ביופי" data-en="Bright Star (film)">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>לגעת ביופי</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9C%D7%92%D7%A2%D7%AA_%D7%91%D7%99%D7%95%D7%A4%D7%99" target="_blank" rel="noopener">לגעת ביופי</a> – <span class="movie-en">Bright Star</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 2009 | <strong>אורך:</strong> 109 דק' | <strong>במאי:</strong> ג'יין קמפיון | <strong>ארץ:</strong> בריטניה, אוסטרליה, צרפת</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> אבי קורניש, בן וישו (קולו של הדוב 'פדינגטון' / Q ב'ג'יימס בונד').</div>
+          <div class="movie-summary"><strong>תקציר:</strong> דרמה על חייו והתקופה הרומנטית של המשורר הבריטי ג'ון קיטס ופאני בראון.</div>
+        </div>
       </div>
 
       <h3 class="genre-title">🎨 אנימציה</h3>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%94%D7%A0%D7%A1%D7%99%D7%9B%D7%94_%D7%9E%D7%95%D7%A0%D7%95%D7%A0%D7%95%D7%A7%D7%99" target="_blank" rel="noopener">הנסיכה מונונוקי</a> – <span class="movie-en">Princess Mononoke</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 1997 | <strong>אורך:</strong> 134 דק' | <strong>במאי:</strong> הייאו מיאזאקי | <strong>ארץ:</strong> יפן</div>
-        <div class="movie-cast"><strong>שחקנים בולטים / מדבבים באנגלית:</strong> בילי קרודופ, קלייר דיינס, מיני דרייבר, בילי בוב ת'ורנטון.</div>
-        <div class="movie-summary"><strong>תקציר:</strong> נסיך צעיר נקלע למאבק בין אלי היער לבין בני אדם המנצלים את משאבי הטבע (סטודיו ג'יבלי).</div>
+      <div class="movie-card" data-movie="הנסיכה מונונוקי" data-en="Princess Mononoke">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>הנסיכה מונונוקי</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%94%D7%A0%D7%A1%D7%99%D7%9B%D7%94_%D7%9E%D7%95%D7%A0%D7%95%D7%A0%D7%95%D7%A7%D7%99" target="_blank" rel="noopener">הנסיכה מונונוקי</a> – <span class="movie-en">Princess Mononoke</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 1997 | <strong>אורך:</strong> 134 דק' | <strong>במאי:</strong> הייאו מיאזאקי | <strong>ארץ:</strong> יפן</div>
+          <div class="movie-cast"><strong>שחקנים בולטים / מדבבים באנגלית:</strong> בילי קרודופ, קלייר דיינס, מיני דרייבר, בילי בוב ת'ורנטון.</div>
+          <div class="movie-summary"><strong>תקציר:</strong> נסיך צעיר נקלע למאבק בין אלי היער לבין בני אדם המנצלים את משאבי הטבע (סטודיו ג'יבלי).</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%95%D7%90%D7%9C%D7%A1_%D7%A2%D7%9D_%D7%91%D7%90%D7%A9%D7%99%D7%A8" target="_blank" rel="noopener">ואלס עם בשיר</a> – <span class="movie-en">Waltz with Bashir</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 2008 | <strong>אורך:</strong> 90 דק' | <strong>במאי:</strong> ארי פולמן | <strong>ארץ:</strong> ישראל, גרמניה, צרפת</div>
-        <div class="movie-cast"><strong>במאי ומספר:</strong> ארי פולמן (קולות: אורי סיון, רוני דייג, דרור הרזי).</div>
-        <div class="movie-summary"><strong>תקציר:</strong> סרט אנימציה תיעודי ישראלי על חיפוש זיכרונותיו האבודים של הבמאי ממלחמת לבנון הראשונה.</div>
+      <div class="movie-card" data-movie="ואלס עם בשיר" data-en="Waltz with Bashir">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>ואלס עם בשיר</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%95%D7%90%D7%9C%D7%A1_%D7%A2%D7%9D_%D7%91%D7%90%D7%A9%D7%99%D7%A8" target="_blank" rel="noopener">ואלס עם בשיר</a> – <span class="movie-en">Waltz with Bashir</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 2008 | <strong>אורך:</strong> 90 דק' | <strong>במאי:</strong> ארי פולמן | <strong>ארץ:</strong> ישראל, גרמניה, צרפת</div>
+          <div class="movie-cast"><strong>במאי ומספר:</strong> ארי פולמן (קולות: אורי סיון, רוני דייג, דרור הרזי).</div>
+          <div class="movie-summary"><strong>תקציר:</strong> סרט אנימציה תיעודי ישראלי על חיפוש זיכרונותיו האבודים של הבמאי ממלחמת לבנון הראשונה.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%92%D7%91%D7%A2%D7%AA_%D7%95%D7%95%D7%98%D7%A8%D7%A9%D7%99%D7%A4" target="_blank" rel="noopener">גבעת ווטרשיפ</a> – <span class="movie-en">Watership Down</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 1978 | <strong>אורך:</strong> 91 דק' | <strong>במאי:</strong> מרטין רוזן | <strong>ארץ:</strong> בריטניה</div>
-        <div class="movie-cast"><strong>שחקנים בולטים / מדבבים:</strong> ג'ון הרט (אוליבנדר ב'הארי פוטר'), ריצ'רד בריירס, מייקל גרהם קוקס.</div>
-        <div class="movie-summary"><strong>תקציר:</strong> אנימציה לבוגרים. חבורת ארנבים חווה סכנה גדולה לבית שלה ויוצאת לחפש מקלט חדש.</div>
+      <div class="movie-card" data-movie="גבעת ווטרשיפ" data-en="Watership Down (1978 film)">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>גבעת ווטרשיפ</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%92%D7%91%D7%A2%D7%AA_%D7%95%D7%95%D7%98%D7%A8%D7%A9%D7%99%D7%A4" target="_blank" rel="noopener">גבעת ווטרשיפ</a> – <span class="movie-en">Watership Down</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 1978 | <strong>אורך:</strong> 91 דק' | <strong>במאי:</strong> מרטין רוזן | <strong>ארץ:</strong> בריטניה</div>
+          <div class="movie-cast"><strong>שחקנים בולטים / מדבבים:</strong> ג'ון הרט (אוליבנדר ב'הארי פוטר'), ריצ'רד בריירס, מייקל גרהם קוקס.</div>
+          <div class="movie-summary"><strong>תקציר:</strong> אנימציה לבוגרים. חבורת ארנבים חווה סכנה גדולה לבית שלה ויוצאת לחפש מקלט חדש.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%95%D7%95%D7%90%D7%9C%D7%90%D7%A1_%D7%95%D7%92%D7%A8%D7%95%D7%9E%D7%99%D7%98" target="_blank" rel="noopener">וואלאס וגרומיט</a> – <span class="movie-en">Wallace &amp; Gromit</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> החל מ-1989 | <strong>אורך:</strong> סדרה/סרטים | <strong>במאי:</strong> ניק פארק | <strong>ארץ:</strong> בריטניה</div>
-        <div class="movie-cast"><strong>שחקנים בולטים / מדבבים:</strong> פיטר סאליס / בן וויטהד (קולו של וואלאס).</div>
-        <div class="movie-summary"><strong>תקציר:</strong> הרפתקאותיו המשעשעות של הממציא המפוזר וואלאס וכלבו החכם גרומיט.</div>
+      <div class="movie-card" data-movie="וואלאס וגרומיט" data-en="Wallace &amp; Gromit">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>וואלאס וגרומיט</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%95%D7%95%D7%90%D7%9C%D7%90%D7%A1_%D7%95%D7%92%D7%A8%D7%95%D7%9E%D7%99%D7%98" target="_blank" rel="noopener">וואלאס וגרומיט</a> – <span class="movie-en">Wallace &amp; Gromit</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> החל מ-1989 | <strong>אורך:</strong> סדרה/סרטים | <strong>במאי:</strong> ניק פארק | <strong>ארץ:</strong> בריטניה</div>
+          <div class="movie-cast"><strong>שחקנים בולטים / מדבבים:</strong> פיטר סאליס / בן וויטהד (קולו של וואלאס).</div>
+          <div class="movie-summary"><strong>תקציר:</strong> הרפתקאותיו המשעשעות של הממציא המפוזר וואלאס וכלבו החכם גרומיט.</div>
+        </div>
       </div>
 
-      <div class="movie-card">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%92%D7%A0%D7%95%D7%91_%D7%A2%D7%9C_%D7%94%D7%99%D7%A8%D7%97" target="_blank" rel="noopener">גנוב על הירח</a> – <span class="movie-en">Despicable Me</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 2010 | <strong>אורך:</strong> 95 דק' | <strong>במאי:</strong> פייר קופין וכריס רנו | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים / מדבבים:</strong> סטיב קארל (מייקל סקוט ב'המשרד' – קולו של גרו), ג'ייסון סיגל (מרשל ב'איך פגשתי את אמא'), ראסל ברנד, מירנדה קוסגרוב ('איי קארלי').</div>
-        <div class="movie-summary"><strong>תקציר:</strong> נבל-על מתכנן לגנוב את הירח אך מאמץ בטעות שלוש ילדות יתומות המשנות את חייו.</div>
+      <div class="movie-card" data-movie="גנוב על הירח" data-en="Despicable Me (film)">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>גנוב על הירח</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%92%D7%A0%D7%95%D7%91_%D7%A2%D7%9C_%D7%94%D7%99%D7%A8%D7%97" target="_blank" rel="noopener">גנוב על הירח</a> – <span class="movie-en">Despicable Me</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 2010 | <strong>אורך:</strong> 95 דק' | <strong>במאי:</strong> פייר קופין וכריס רנו | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים / מדבבים:</strong> סטיב קארל (מייקל סקוט ב'המשרד' – קולו של גרו), ג'ייסון סיגל (מרשל ב'איך פגשתי את אמא'), ראסל ברנד, מירנדה קוסגרוב ('איי קארלי').</div>
+          <div class="movie-summary"><strong>תקציר:</strong> נבל-על מתכנן לגנוב את הירח אך מאמץ בטעות שלוש ילדות יתומות המשנות את חייו.</div>
+        </div>
       </div>
 
       <h2 class="section-title seen">✅ חלק 2: סרטים שכבר ראינו</h2>
 
       <h3 class="genre-title">🎭 דרמה</h3>
 
-      <div class="movie-card seen">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9C%D7%9C%D7%9B%D7%AA_%D7%A9%D7%91%D7%99_%D7%90%D7%97%D7%A8%D7%99%D7%95" target="_blank" rel="noopener">ללכת שבי אחריו</a> – <span class="movie-en">Dead Poets Society</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 1989 | <strong>אורך:</strong> 128 דק' | <strong>במאי:</strong> פיטר ויר | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> רובין וויליאמס (הג'יני ב'אלאדין' / 'ג'ומנג'י'), רוברט שון לאונרד (ד"ר וילסון ב'האוס'), אית'ן הוק ('מון נייט').</div>
-        <div class="movie-summary"><strong>תקציר:</strong> מורה לאנגלית מעורר השראה בתלמידי פנימייה יוקרתית וסגורה דרך שירה וחשיבה חופשית.</div>
+      <div class="movie-card seen" data-movie="ללכת שבי אחריו" data-en="Dead Poets Society">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>ללכת שבי אחריו</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9C%D7%9C%D7%9B%D7%AA_%D7%A9%D7%91%D7%99_%D7%90%D7%97%D7%A8%D7%99%D7%95" target="_blank" rel="noopener">ללכת שבי אחריו</a> – <span class="movie-en">Dead Poets Society</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 1989 | <strong>אורך:</strong> 128 דק' | <strong>במאי:</strong> פיטר ויר | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> רובין וויליאמס (הג'יני ב'אלאדין' / 'ג'ומנג'י'), רוברט שון לאונרד (ד"ר וילסון ב'האוס'), אית'ן הוק ('מון נייט').</div>
+          <div class="movie-summary"><strong>תקציר:</strong> מורה לאנגלית מעורר השראה בתלמידי פנימייה יוקרתית וסגורה דרך שירה וחשיבה חופשית.</div>
+        </div>
       </div>
 
       <h3 class="genre-title">🚀 אקשן</h3>
 
-      <div class="movie-card seen">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%97%D7%95%D7%9C%D7%99%D7%AA_(%D7%A1%D7%A8%D7%98,_2021)" target="_blank" rel="noopener">חולית</a> – <span class="movie-en">Dune</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 2021 | <strong>אורך:</strong> 155 דק' | <strong>במאי:</strong> דני וילנב | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> טימותי שאלאמה ('וונקה'), זנדאיה (MJ ב'ספיידרמן' / 'אופוריה'), אוסקר אייזק (פו דמרון ב'מלחמת הכוכבים' / 'מון נייט'), רבקה פרגוסון, ג'ייסון מומואה ('אקוומן').</div>
-        <div class="movie-summary"><strong>תקציר:</strong> בן למשפחת אצולה נקלע למלחמה על השליטה בכוכב מדברי בעל משאב יקר ערך.</div>
+      <div class="movie-card seen" data-movie="חולית" data-en="Dune (2021 film)">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>חולית</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%97%D7%95%D7%9C%D7%99%D7%AA_(%D7%A1%D7%A8%D7%98,_2021)" target="_blank" rel="noopener">חולית</a> – <span class="movie-en">Dune</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 2021 | <strong>אורך:</strong> 155 דק' | <strong>במאי:</strong> דני וילנב | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> טימותי שאלאמה ('וונקה'), זנדאיה (MJ ב'ספיידרמן' / 'אופוריה'), אוסקר אייזק (פו דמרון ב'מלחמת הכוכבים' / 'מון נייט'), רבקה פרגוסון, ג'ייסון מומואה ('אקוומן').</div>
+          <div class="movie-summary"><strong>תקציר:</strong> בן למשפחת אצולה נקלע למלחמה על השליטה בכוכב מדברי בעל משאב יקר ערך.</div>
+        </div>
       </div>
 
       <h3 class="genre-title">😱 אימה</h3>
 
-      <div class="movie-card seen">
-        <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%AA%D7%99%D7%A0%D7%95%D7%A7%D7%94_%D7%A9%D7%9C_%D7%A8%D7%95%D7%96%D7%9E%D7%A8%D7%99_(%D7%A1%D7%A8%D7%98)" target="_blank" rel="noopener">תינוקה של רוזמרי</a> – <span class="movie-en">Rosemary's Baby</span></div>
-        <div class="movie-meta"><strong>שנה:</strong> 1968 | <strong>אורך:</strong> 137 דק' | <strong>במאי:</strong> רומן פולנסקי | <strong>ארץ:</strong> ארה"ב</div>
-        <div class="movie-cast"><strong>שחקנים בולטים:</strong> מיה פארו, ג'ון קסאבטס, רות גורדון.</div>
-        <div class="movie-summary"><strong>תקציר:</strong> אישה צעירה ועוברת החושדת שהשכנים המסתוריים שלה ובעלה מתכננים מזימה אפלה עבור תינוקה שלא נולד.</div>
+      <div class="movie-card seen" data-movie="תינוקה של רוזמרי" data-en="Rosemary's Baby (film)">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>תינוקה של רוזמרי</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%AA%D7%99%D7%A0%D7%95%D7%A7%D7%94_%D7%A9%D7%9C_%D7%A8%D7%95%D7%96%D7%9E%D7%A8%D7%99_(%D7%A1%D7%A8%D7%98)" target="_blank" rel="noopener">תינוקה של רוזמרי</a> – <span class="movie-en">Rosemary's Baby</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 1968 | <strong>אורך:</strong> 137 דק' | <strong>במאי:</strong> רומן פולנסקי | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> מיה פארו, ג'ון קסאבטס, רות גורדון.</div>
+          <div class="movie-summary"><strong>תקציר:</strong> אישה צעירה ועוברת החושדת שהשכנים המסתוריים שלה ובעלה מתכננים מזימה אפלה עבור תינוקה שלא נולד.</div>
+        </div>
       </div>
     </div>
   </main>
 
   <footer class="footer">
-    רשימת סרטי קופרמנים • מותאם לצפייה במחשב ובטלפון
+    רשימת סרטי קופרמנים • מותאם לצפייה והצבעה במחשב ובטלפון
   </footer>
 
   <script>
-    const searchInput = document.getElementById('searchInput');
-    const cards = document.querySelectorAll('.movie-card');
+    // הדביקי כאן את כתובת ה-URL של Google Apps Script (מסתיימת ב-/exec) כדי לסנכרן הצבעות בין כולם:
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyeJiGfORAC1htYpVnEtFmnu7nxejpryDsSjKmHw8K36E056nnIgUSYY-j8lXZ1ZAvY/exec';
 
-    searchInput.addEventListener('input', function () {
-      const q = this.value.trim().toLowerCase();
+    const VOTERS = ['אדם', 'טלי', 'הילה', 'רועי', 'אורי'];
+    const STORAGE_KEY = 'kuperman_movies_votes_v1';
+    const POSTER_CACHE_KEY = 'kuperman_movies_posters_v1';
+
+    let votesState = {};
+    let showOnlyVoted = false;
+
+    const statusBar = document.getElementById('statusBar');
+    const searchInput = document.getElementById('searchInput');
+    const filterVotedBtn = document.getElementById('filterVotedBtn');
+    const cards = Array.from(document.querySelectorAll('.movie-card'));
+
+    // --- טעינת הצבעות מקומיות ---
+    function loadLocalVotes() {
+      try {
+        votesState = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      } catch (e) {
+        votesState = {};
+      }
+    }
+
+    function saveLocalVotes() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(votesState));
+      } catch (e) {}
+    }
+
+    function getVotesFor(movie) {
+      if (!votesState[movie]) {
+        votesState[movie] = {};
+      }
+      return votesState[movie];
+    }
+
+    function countVotes(movie) {
+      const m = votesState[movie] || {};
+      return VOTERS.filter(v => Boolean(m[v])).length;
+    }
+
+    // --- בניית שורת כפתורי הצבעה לכל כרטיסייה ---
+    function renderVoteRows() {
+      cards.forEach(card => {
+        const movie = card.dataset.movie;
+        const body = card.querySelector('.movie-body');
+        let row = card.querySelector('.votes-row');
+        if (!row) {
+          row = document.createElement('div');
+          row.className = 'votes-row';
+          body.appendChild(row);
+        }
+
+        const mVotes = getVotesFor(movie);
+        const total = countVotes(movie);
+
+        row.innerHTML = '';
+        const label = document.createElement('span');
+        label.className = 'votes-label';
+        label.textContent = 'מעניין את:';
+        row.appendChild(label);
+
+        VOTERS.forEach(voter => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'vote-btn' + (mVotes[voter] ? ' active' : '');
+          btn.textContent = voter;
+          btn.addEventListener('click', () => toggleVote(movie, voter));
+          row.appendChild(btn);
+        });
+
+        const countSpan = document.createElement('span');
+        countSpan.className = 'vote-count';
+        countSpan.textContent = total > 0 ? `${total} מתוך ${VOTERS.length}` : '';
+        row.appendChild(countSpan);
+      });
+    }
+
+    async function toggleVote(movie, voter) {
+      const mVotes = getVotesFor(movie);
+      const newValue = !mVotes[voter];
+      mVotes[voter] = newValue;
+      saveLocalVotes();
+      renderVoteRows();
+      applyFilters();
+
+      if (SCRIPT_URL) {
+        try {
+          await fetch(SCRIPT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ movie, voter, value: newValue })
+          });
+        } catch (err) {
+          console.warn('Sync error:', err);
+        }
+      }
+    }
+
+    async function loadRemoteVotes() {
+      if (!SCRIPT_URL) return;
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const data = await res.json();
+        if (data && data.ok && data.votes) {
+          votesState = data.votes;
+          saveLocalVotes();
+          renderVoteRows();
+          applyFilters();
+          statusBar.className = 'status-bar connected';
+          statusBar.textContent = 'מחובר ל-Google Sheets: ההצבעות משותפות ונשמרות בזמן אמת לכל המשפחה!';
+        }
+      } catch (err) {
+        statusBar.textContent = 'לא ניתן להתחבר ל-Google Sheets כרגע (מציג הצבעות מקומיות).';
+      }
+    }
+
+    // --- סינון וחיפוש ---
+    function applyFilters() {
+      const q = searchInput.value.trim().toLowerCase();
       cards.forEach(card => {
         const text = card.innerText.toLowerCase();
-        card.style.display = text.includes(q) ? '' : 'none';
+        const matchesSearch = !q || text.includes(q);
+        const matchesVoted = !showOnlyVoted || countVotes(card.dataset.movie) > 0;
+        card.style.display = (matchesSearch && matchesVoted) ? '' : 'none';
       });
+    }
+
+    searchInput.addEventListener('input', applyFilters);
+    filterVotedBtn.addEventListener('click', () => {
+      showOnlyVoted = !showOnlyVoted;
+      filterVotedBtn.classList.toggle('active', showOnlyVoted);
+      applyFilters();
     });
+
+    // --- טעינת תמונות thumbnail מ-Wikipedia API (אנגלית) עם שמירה במטמון מקומי ---
+    let posterCache = {};
+    try {
+      posterCache = JSON.parse(localStorage.getItem(POSTER_CACHE_KEY) || '{}');
+    } catch (e) {
+      posterCache = {};
+    }
+
+    function savePosterCache() {
+      try {
+        localStorage.setItem(POSTER_CACHE_KEY, JSON.stringify(posterCache));
+      } catch (e) {}
+    }
+
+    function setPosterImage(card, imgUrl) {
+      const wrap = card.querySelector('.poster-wrap');
+      if (!wrap || !imgUrl) return;
+      const img = document.createElement('img');
+      img.src = imgUrl;
+      img.alt = card.dataset.movie;
+      img.loading = 'lazy';
+      img.onerror = () => {
+        // משאיר את ה-placeholder במקרה של שגיאת טעינה
+      };
+      wrap.innerHTML = '';
+      wrap.appendChild(img);
+    }
+
+    async function loadPosters() {
+      for (const card of cards) {
+        const enTitle = card.dataset.en;
+        if (!enTitle) continue;
+        if (posterCache[enTitle]) {
+          setPosterImage(card, posterCache[enTitle]);
+          continue;
+        }
+        try {
+          const url = 'https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(enTitle.replace(/ /g, '_'));
+          const res = await fetch(url);
+          if (!res.ok) continue;
+          const data = await res.json();
+          const thumb = (data.thumbnail && data.thumbnail.source) || (data.originalimage && data.originalimage.source);
+          if (thumb) {
+            posterCache[enTitle] = thumb;
+            savePosterCache();
+            setPosterImage(card, thumb);
+          }
+        } catch (e) {}
+      }
+    }
+
+    // --- אתחול ---
+    loadLocalVotes();
+    renderVoteRows();
+    loadRemoteVotes();
+    loadPosters();
   </script>
 </body>
 </html>
