@@ -37,25 +37,37 @@
     header {
       background: linear-gradient(135deg, #1e3a8a, #3b82f6);
       color: #fff;
-      padding: 0.75rem 1rem;
+      padding: 0.85rem 1rem;
       text-align: center;
       box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+      position: relative;
+      overflow: visible;
     }
 
     .header-inner {
+      position: relative;
+      max-width: 1120px;
+      margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 0.9rem;
+      min-height: 64px;
+      padding-right: 120px;
     }
 
     .family-emblem {
-      width: 64px;
-      height: 64px;
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-42%);
+      width: 118px;
+      height: 118px;
       object-fit: cover;
       border-radius: 50%;
-      border: 2px solid #f5d061;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+      border: 3px solid #f5d061;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+      background: #1e293b;
+      z-index: 120;
     }
 
     header h1 {
@@ -437,8 +449,16 @@
     }
 
     @media (max-width: 600px) {
+      .header-inner {
+        padding-right: 84px;
+      }
+      .family-emblem {
+        width: 82px;
+        height: 82px;
+        transform: translateY(-45%);
+      }
       header h1 {
-        font-size: 1.55rem;
+        font-size: 1.3rem;
       }
       .poster-wrap {
         width: 78px;
