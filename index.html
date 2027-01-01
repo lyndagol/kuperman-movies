@@ -326,6 +326,85 @@
       border-color: #fecaca;
     }
 
+
+    .tags-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+      margin: 0.32rem 0;
+      font-size: 0.88rem;
+      color: #334155;
+    }
+
+    .tags-meta-label {
+      font-weight: 700;
+      color: #0f172a;
+      margin-left: 0.2rem;
+    }
+
+    .tag-toggle-btn {
+      padding: 0.16rem 0.56rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #64748b;
+      transition: all 0.12s ease;
+    }
+
+    .tag-toggle-btn:hover {
+      border-color: #94a3b8;
+    }
+
+    .tag-toggle-btn.active.tag-tali {
+      background: #fce7f3;
+      color: #9d174d;
+      border-color: #fbcfe8;
+    }
+
+    .tag-toggle-btn.active.tag-adam {
+      background: #e0f2fe;
+      color: #075985;
+      border-color: #bae6fd;
+    }
+
+    .tag-toggle-btn.active.tag-hila {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fde68a;
+    }
+
+    .parent-note-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+      margin: 0.45rem 0 0.2rem;
+      font-size: 0.88rem;
+    }
+
+    .parent-note-input {
+      flex: 1;
+      min-width: 180px;
+      padding: 0.32rem 0.6rem;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 0.86rem;
+      font-family: inherit;
+      color: #1e293b;
+    }
+
+    .parent-note-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #fff;
+    }
+
     .footer {
       text-align: center;
       color: var(--muted);
@@ -370,8 +449,7 @@
       <button type="button" class="filter-btn audience-filter" data-audience="טלי">טלי</button>
       <button type="button" class="filter-btn audience-filter" data-audience="הילה">הילה</button>
       <button type="button" class="filter-btn audience-filter" data-audience="אדם">אדם</button>
-      <button type="button" class="filter-btn audience-filter" data-audience="כולם">כולם</button>
-      <button type="button" class="filter-btn audience-filter" data-audience="הורים לבדוק">הורים לבדוק</button>
+
     </div>
 
     <div id="catalog">
@@ -1007,9 +1085,12 @@
 
     const VOTERS = ['אדם', 'טלי', 'הילה', 'רועי', 'אורי'];
     const STORAGE_KEY = 'kuperman_movies_votes_v1';
+    const META_STORAGE_KEY = 'kuperman_movies_meta_v1';
     const POSTER_CACHE_KEY = 'kuperman_movies_posters_v2';
+    const KIDS = ['טלי', 'אדם', 'הילה'];
 
     let votesState = {};
+    let metaState = {};
     let showOnlyVoted = false;
     let selectedAudience = '';
 
@@ -1019,46 +1100,143 @@
     const audienceFilterBtns = Array.from(document.querySelectorAll('.audience-filter'));
     const cards = Array.from(document.querySelectorAll('.movie-card'));
 
-    // --- הוספת תגית קהל יעד לכותרת של כל סרט ---
-    function getAudienceClass(aud) {
-      if (aud === 'כולם') return 'audience-all';
-      if (aud === 'טלי ואדם') return 'audience-tali-adam';
-      if (aud === 'טלי') return 'audience-tali';
-      if (aud === 'אדם') return 'audience-adam';
-      if (aud === 'הילה') return 'audience-hila';
-      return 'audience-check';
+    function getKidClass(kid) {
+      if (kid === 'טלי') return 'tag-tali';
+      if (kid === 'אדם') return 'tag-adam';
+      if (kid === 'הילה') return 'tag-hila';
+      return '';
+    }
+
+    function getInitialSuitableKids(aud) {
+      if (aud === 'כולם') return ['טלי', 'אדם', 'הילה'];
+      if (aud === 'טלי ואדם') return ['טלי', 'אדם'];
+      if (aud === 'טלי') return ['טלי'];
+      if (aud === 'אדם') return ['אדם'];
+      if (aud === 'הילה') return ['הילה'];
+      return []; // לא מציג "הורים לבדוק" או "כולם"
+    }
+
+    function loadLocalMeta() {
+      try {
+        metaState = JSON.parse(localStorage.getItem(META_STORAGE_KEY) || '{}');
+      } catch (e) {
+        metaState = {};
+      }
+    }
+
+    function saveLocalMeta() {
+      try {
+        localStorage.setItem(META_STORAGE_KEY, JSON.stringify(metaState));
+      } catch (e) {}
+    }
+
+    function getMetaFor(movie, defaultAud) {
+      if (!metaState[movie]) {
+        metaState[movie] = {
+          suitable: getInitialSuitableKids(defaultAud),
+          recommended: [],
+          note: ''
+        };
+      }
+      return metaState[movie];
     }
 
     function renderAudienceBadges() {
       cards.forEach(card => {
-        const aud = card.dataset.audience;
-        const titleDiv = card.querySelector('.movie-title');
-        if (!aud || !titleDiv || titleDiv.querySelector('.audience-badge')) return;
+        const movie = card.dataset.movie;
+        const body = card.querySelector('.movie-body');
+        if (!body) return;
 
-        let tags = [];
-        if (aud === 'טלי ואדם') {
-          tags = [
-            { text: 'טלי', cls: 'audience-tali' },
-            { text: 'אדם', cls: 'audience-adam' }
-          ];
-        } else if (aud === 'טלי') {
-          tags = [{ text: 'טלי', cls: 'audience-tali' }];
-        } else if (aud === 'אדם') {
-          tags = [{ text: 'אדם', cls: 'audience-adam' }];
-        } else if (aud === 'הילה') {
-          tags = [{ text: 'הילה', cls: 'audience-hila' }];
-        } else if (aud === 'כולם') {
-          tags = [{ text: 'כולם', cls: 'audience-all' }];
-        } else {
-          tags = [{ text: aud, cls: 'audience-check' }];
-        }
+        const mMeta = getMetaFor(movie, card.dataset.audience || '');
+        const existingSection = body.querySelector('.kids-meta-container');
+        if (existingSection) existingSection.remove();
 
-        tags.forEach(t => {
-          const badge = document.createElement('span');
-          badge.className = 'audience-badge ' + t.cls;
-          badge.textContent = t.text;
-          titleDiv.appendChild(badge);
+        const container = document.createElement('div');
+        container.className = 'kids-meta-container';
+
+        // שדה "מתאים ל"
+        const suitRow = document.createElement('div');
+        suitRow.className = 'tags-meta-row';
+        const suitLabel = document.createElement('span');
+        suitLabel.className = 'tags-meta-label';
+        suitLabel.textContent = 'מתאים ל:';
+        suitRow.appendChild(suitLabel);
+
+        KIDS.forEach(kid => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isActive = mMeta.suitable.includes(kid);
+          btn.className = 'tag-toggle-btn ' + getKidClass(kid) + (isActive ? ' active' : '');
+          btn.textContent = kid;
+          btn.addEventListener('click', () => {
+            if (mMeta.suitable.includes(kid)) {
+              mMeta.suitable = mMeta.suitable.filter(k => k !== kid);
+            } else {
+              mMeta.suitable.push(kid);
+            }
+            saveLocalMeta();
+            renderAudienceBadges();
+            applyFilters();
+          });
+          suitRow.appendChild(btn);
         });
+        container.appendChild(suitRow);
+
+        // שדה "מומלץ ל"
+        const recRow = document.createElement('div');
+        recRow.className = 'tags-meta-row';
+        const recLabel = document.createElement('span');
+        recLabel.className = 'tags-meta-label';
+        recLabel.textContent = 'מומלץ ל:';
+        recRow.appendChild(recLabel);
+
+        KIDS.forEach(kid => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isActive = mMeta.recommended.includes(kid);
+          btn.className = 'tag-toggle-btn ' + getKidClass(kid) + (isActive ? ' active' : '');
+          btn.textContent = kid;
+          btn.addEventListener('click', () => {
+            if (mMeta.recommended.includes(kid)) {
+              mMeta.recommended = mMeta.recommended.filter(k => k !== kid);
+            } else {
+              mMeta.recommended.push(kid);
+            }
+            saveLocalMeta();
+            renderAudienceBadges();
+            applyFilters();
+          });
+          recRow.appendChild(btn);
+        });
+        container.appendChild(recRow);
+
+        // שדה טקסט "מילת המלצה מההורים"
+        const noteRow = document.createElement('div');
+        noteRow.className = 'parent-note-row';
+        const noteLabel = document.createElement('span');
+        noteLabel.className = 'tags-meta-label';
+        noteLabel.textContent = 'מילת המלצה מההורים:';
+        noteRow.appendChild(noteLabel);
+
+        const noteInput = document.createElement('input');
+        noteInput.type = 'text';
+        noteInput.className = 'parent-note-input';
+        noteInput.placeholder = 'הוסיפו מילת המלצה או הערה...';
+        noteInput.value = mMeta.note || '';
+        noteInput.addEventListener('input', (e) => {
+          mMeta.note = e.target.value;
+          saveLocalMeta();
+        });
+        noteRow.appendChild(noteInput);
+        container.appendChild(noteRow);
+
+        // הכנס לפני שורת ההצבעות אם היא כבר קיימת
+        const votesRow = body.querySelector('.votes-row');
+        if (votesRow) {
+          body.insertBefore(container, votesRow);
+        } else {
+          body.appendChild(container);
+        }
       });
     }
 
@@ -1170,18 +1348,12 @@
       const q = searchInput.value.trim().toLowerCase();
       cards.forEach(card => {
         const text = card.innerText.toLowerCase();
-        const aud = card.dataset.audience || '';
-        const matchesSearch = !q || text.includes(q);
+        const mMeta = getMetaFor(card.dataset.movie, card.dataset.audience || '');
+        const matchesSearch = !q || text.includes(q) || (mMeta.note && mMeta.note.toLowerCase().includes(q));
         const matchesVoted = !showOnlyVoted || countVotes(card.dataset.movie) > 0;
         let matchesAudience = true;
-        if (selectedAudience === 'טלי') {
-          matchesAudience = aud === 'כולם' || aud.includes('טלי');
-        } else if (selectedAudience === 'הילה') {
-          matchesAudience = aud === 'כולם' || aud.includes('הילה');
-        } else if (selectedAudience === 'אדם') {
-          matchesAudience = aud === 'כולם' || aud.includes('אדם');
-        } else if (selectedAudience) {
-          matchesAudience = aud === selectedAudience;
+        if (selectedAudience) {
+          matchesAudience = mMeta.suitable.includes(selectedAudience) || mMeta.recommended.includes(selectedAudience);
         }
         card.style.display = (matchesSearch && matchesVoted && matchesAudience) ? '' : 'none';
       });
@@ -1318,6 +1490,7 @@
     }
 
     // --- אתחול ---
+    loadLocalMeta();
     renderAudienceBadges();
     loadLocalVotes();
     renderVoteRows();
