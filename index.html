@@ -37,20 +37,36 @@
     header {
       background: linear-gradient(135deg, #1e3a8a, #3b82f6);
       color: #fff;
-      padding: 2rem 1rem;
+      padding: 0.75rem 1rem;
       text-align: center;
       box-shadow: 0 2px 10px rgba(0,0,0,0.12);
     }
 
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.9rem;
+    }
+
+    .family-emblem {
+      width: 64px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 2px solid #f5d061;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    }
+
     header h1 {
-      margin: 0 0 0.4rem;
-      font-size: 2rem;
+      margin: 0 0 0.15rem;
+      font-size: 1.45rem;
     }
 
     header p {
       margin: 0;
       opacity: 0.92;
-      font-size: 1.02rem;
+      font-size: 0.9rem;
     }
 
     .container {
@@ -75,12 +91,19 @@
     }
 
     .controls {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg);
+      padding: 0.65rem 0.5rem;
+      border-bottom: 1px solid var(--border);
       display: flex;
       flex-wrap: wrap;
       gap: 0.6rem;
       margin-bottom: 1.4rem;
       justify-content: center;
       align-items: center;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
     }
 
     .controls input {
@@ -434,8 +457,13 @@
 </head>
 <body>
   <header>
-    <h1>🎬 רשימת סרטי קופרמנים</h1>
-    <p>קטלוג הצפייה המשפחתי – סרטים וסדרות לצפייה עתידית, פוסטרים והצבעות משפחתיות</p>
+    <div class="header-inner">
+      <img src="emblem.jpg" alt="סמל משפחת קופרמן" class="family-emblem" />
+      <div>
+        <h1>🎬 רשימת סרטי קופרמנים</h1>
+        <p>קטלוג הצפייה המשפחתי – סרטים וסדרות לצפייה עתידית, פוסטרים והצבעות משפחתיות</p>
+      </div>
+    </div>
   </header>
 
   <main class="container">
@@ -1083,7 +1111,7 @@
     // הדביקי כאן את כתובת ה-URL של Google Apps Script (מסתיימת ב-/exec) כדי לסנכרן הצבעות בין כולם:
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyeJiGfORAC1htYpVnEtFmnu7nxejpryDsSjKmHw8K36E056nnIgUSYY-j8lXZ1ZAvY/exec';
 
-    const VOTERS = ['אדם', 'טלי', 'הילה', 'רועי', 'אורי'];
+    const VOTERS = ['לינדה', 'אדם', 'טלי', 'הילה', 'רועי', 'אורי'];
     const STORAGE_KEY = 'kuperman_movies_votes_v1';
     const META_STORAGE_KEY = 'kuperman_movies_meta_v1';
     const POSTER_CACHE_KEY = 'kuperman_movies_posters_v2';
@@ -1258,6 +1286,10 @@
     function getVotesFor(movie) {
       if (!votesState[movie]) {
         votesState[movie] = {};
+      }
+      // לינדה מסומנת כברירת מחדל, ואפשר לבטל בלחיצה רגילה
+      if (votesState[movie]['לינדה'] === undefined) {
+        votesState[movie]['לינדה'] = true;
       }
       return votesState[movie];
     }
