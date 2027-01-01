@@ -87,13 +87,13 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(15, 23, 42, 0.90);
       z-index: 1000;
       align-items: center;
       justify-content: center;
-      padding: 1.5rem;
+      padding: 0.75rem;
       cursor: zoom-out;
-      backdrop-filter: blur(4px);
+      backdrop-filter: blur(5px);
     }
 
     .emblem-modal.open {
@@ -101,12 +101,14 @@
     }
 
     .emblem-modal img {
-      width: min(92vw, 92vh, 860px);
-      height: min(92vw, 92vh, 860px);
+      max-width: 96vw;
+      max-height: 96vh;
+      width: min(96vw, 96vh);
+      height: min(96vw, 96vh);
       object-fit: contain;
       border-radius: 20px;
       border: 4px solid #f5d061;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
     }
 
     header h1 {
@@ -123,7 +125,7 @@
     }
 
     .container {
-      max-width: 960px;
+      max-width: 1180px;
       margin: 0.7rem auto 3rem;
       padding: 0 1rem;
     }
@@ -558,7 +560,7 @@
     .ratings-panel {
       display: none;
       flex-wrap: wrap;
-      gap: 0.45rem 0.85rem;
+      gap: 0.4rem 0.75rem;
       margin-top: 0.45rem;
       padding: 0.45rem 0.65rem;
       background: #f8fafc;
@@ -568,23 +570,26 @@
 
     .ratings-panel.open {
       display: flex;
+      justify-content: space-between;
     }
 
     .voter-rating-item {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 0.3rem;
+      gap: 0.25rem;
       font-size: 0.82rem;
       color: #334155;
+      white-space: nowrap;
     }
 
     .voter-rating-name {
       font-weight: 700;
-      min-width: 36px;
+      min-width: auto;
     }
 
     .stars-wrap {
       display: inline-flex;
+      flex-direction: row; /* In RTL page, first DOM child is on the RIGHT */
       direction: rtl;
     }
 
@@ -592,7 +597,7 @@
       background: none;
       border: none;
       padding: 0 1px;
-      font-size: 1rem;
+      font-size: 1.05rem;
       cursor: pointer;
       color: #cbd5e1;
       line-height: 1;
@@ -603,8 +608,12 @@
       color: #eab308;
     }
 
+    .star-btn.hovered {
+      color: #facc15;
+    }
+
     .star-btn:hover {
-      transform: scale(1.18);
+      transform: scale(1.2);
     }
 
 
@@ -1673,12 +1682,18 @@
           starsWrap.className = 'stars-wrap';
           const currentVal = Number(mRatings[voter]) || 0;
 
+          const starBtns = [];
           for (let s = 1; s <= 5; s++) {
             const starBtn = document.createElement('button');
             starBtn.type = 'button';
             starBtn.className = 'star-btn' + (s <= currentVal ? ' filled' : '');
             starBtn.textContent = '★';
             starBtn.title = `${voter}: ${s} מתוך 5`;
+            starBtn.addEventListener('mouseenter', () => {
+              starBtns.forEach((b, idx) => {
+                b.classList.toggle('hovered', (idx + 1) <= s);
+              });
+            });
             starBtn.addEventListener('click', () => {
               // לחיצה חוזרת על אותו דירוג מאפסת אותו
               const newRating = (currentVal === s) ? 0 : s;
@@ -1688,8 +1703,12 @@
               renderRatingWidgets();
               applySort();
             });
+            starBtns.push(starBtn);
             starsWrap.appendChild(starBtn);
           }
+          starsWrap.addEventListener('mouseleave', () => {
+            starBtns.forEach(b => b.classList.remove('hovered'));
+          });
 
           item.appendChild(starsWrap);
           panel.appendChild(item);
