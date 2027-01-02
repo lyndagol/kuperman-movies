@@ -1082,6 +1082,148 @@
     .voter-rating-item.is-me .voter-rating-name {
       color: #1d4ed8;
     }
+
+    .shortlist-btn {
+      padding: 0.22rem 0.62rem;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .shortlist-btn:hover {
+      border-color: #f59e0b;
+      background: #fffbeb;
+      color: #b45309;
+    }
+
+    .shortlist-btn.active {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+      box-shadow: 0 1px 4px rgba(245, 158, 11, 0.28);
+    }
+
+    .movie-card.shortlisted {
+      border-right-color: #f59e0b;
+      background: #fffdf5;
+    }
+
+    .age-badge {
+      display: inline-block;
+      margin-right: 0.35rem;
+      padding: 0.12rem 0.48rem;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      vertical-align: middle;
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+    }
+
+    .add-movie-btn {
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .add-movie-btn:hover {
+      background: var(--accent-dark);
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 1200;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      backdrop-filter: blur(3px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #fff;
+      border-radius: 14px;
+      padding: 1.25rem;
+      width: 100%;
+      max-width: 480px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+      direction: rtl;
+    }
+
+    .modal-box h3 {
+      margin: 0 0 0.9rem;
+      font-size: 1.2rem;
+      color: #0f172a;
+    }
+
+    .modal-field {
+      margin-bottom: 0.7rem;
+    }
+
+    .modal-field label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+      color: #334155;
+    }
+
+    .modal-field input,
+    .modal-field textarea {
+      width: 100%;
+      padding: 0.45rem 0.65rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+
+    .modal-genres-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .modal-genres-grid label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-weight: 600;
+      font-size: 0.82rem;
+      background: #f1f5f9;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: flex-end;
+      margin-top: 1rem;
+    }
   </style>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -1109,7 +1251,9 @@
         <input type="text" id="searchInput" placeholder="חיפוש לפי שם סרט, שחקן, במאי או תקציר..." />
         <button type="button" class="filter-btn mobile-filter-toggle" id="mobileFilterToggleBtn" aria-expanded="false">סינון</button>
         <div class="collapsible-filters-desktop">
+          <button type="button" class="filter-btn" id="filterShortlistBtn">📌 לצפייה קרובה (<span id="shortlistCount">0</span>)</button>
           <button type="button" class="filter-btn" id="filterVotedBtn">רק סרטים מדורגים</button>
+          <button type="button" class="add-movie-btn" id="openAddMovieBtn">+ הוסף סרט</button>
           <button type="button" class="filter-btn audience-filter" data-audience="טלי">טלי</button>
           <button type="button" class="filter-btn audience-filter" data-audience="הילה">הילה</button>
           <button type="button" class="filter-btn audience-filter" data-audience="אדם">אדם</button>
@@ -1138,6 +1282,17 @@
       <h2 class="section-title">🍿 סרטים וסדרות שעוד לא ראינו</h2>
       <div id="unseenList" class="movies-list">
 
+      <div class="movie-card" data-movie="הפלישה ממאדים" data-en="Mars Attacks!" data-age="13+" data-audience="טלי ואדם" data-genres="מדע בדיוני,קומדיה" data-suggested-by="לינדה">
+        <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">👽</span>הפלישה ממאדים</div></div>
+        <div class="movie-body">
+          <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%94%D7%A4%D7%9C%D7%99%D7%A9%D7%94_%D7%9E%D7%9E%D7%90%D7%93%D7%99%D7%9D" target="_blank" rel="noopener">הפלישה ממאדים</a> – <span class="movie-en">Mars Attacks!</span></div>
+          <div class="movie-meta"><strong>שנה:</strong> 1996 | <strong>אורך:</strong> 106 דק' | <strong>במאי:</strong> טים ברטון | <strong>ארץ:</strong> ארה"ב</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> ג'ק ניקולסון, גלן קלוז, אנט בנינג, פירס ברוסנן, דני דה ויטו, נטלי פורטמן, מייקל ג'יי פוקס, ג'ק בלאק.</div>
+          <div class="movie-summary"><strong>תקציר:</strong> חייזרים ממאדים פולשים לכדור הארץ בצורה פרועה וקומית, ואנסמבל ענק של כוכבים נאבק בהם בקומדיית מדע בדיוני פארודית של טים ברטון.</div>
+        </div>
+      </div>
+
+
       <div class="movie-card" data-movie="בלייד ראנר" data-en="Blade Runner" data-audience="טלי ואדם" data-genres="מדע בדיוני,אקשן" data-suggested-by="לינדה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>בלייד ראנר</div></div>
         <div class="movie-body">
@@ -1158,7 +1313,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="רובוקופ" data-en="RoboCop" data-audience="כולם" data-genres="מדע בדיוני,אקשן" data-suggested-by="לינדה">
+      <div class="movie-card" data-movie="רובוקופ" data-age="16+" data-en="RoboCop" data-audience="כולם" data-genres="מדע בדיוני,אקשן" data-suggested-by="לינדה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>רובוקופ</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%A8%D7%95%D7%91%D7%95%D7%A7%D7%95%D7%A4" target="_blank" rel="noopener">רובוקופ</a> – <span class="movie-en">RoboCop</span></div>
@@ -1249,7 +1404,7 @@
       </div>
 
 
-      <div class="movie-card" data-movie="אויב המדינה" data-en="Enemy of the State (film)" data-audience="טלי ואדם" data-genres="אקשן,אימה ומותחן" data-suggested-by="לינדה">
+      <div class="movie-card" data-movie="אויב המדינה" data-en="Enemy of the State (film)" data-audience="טלי ואדם" data-genres="אקשן,אימה ומותחן" data-suggested-by="רועי">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>אויב המדינה</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%90%D7%95%D7%99%D7%91_%D7%94%D7%9E%D7%93%D7%99%D7%A0%D7%94" target="_blank" rel="noopener">אויב המדינה</a> – <span class="movie-en">Enemy of the State</span></div>
@@ -1259,7 +1414,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="רובוטריקים" data-en="Transformers (2007 film)" data-audience="כולם" data-genres="מדע בדיוני,אקשן" data-suggested-by="לינדה">
+      <div class="movie-card" data-movie="רובוטריקים" data-age="10+" data-en="Transformers (2007 film)" data-audience="כולם" data-genres="מדע בדיוני,אקשן" data-suggested-by="לינדה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>רובוטריקים</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%A8%D7%95%D7%91%D7%95%D7%98%D7%A8%D7%99%D7%A7%D7%99%D7%9D_(%D7%A1%D7%A8%D7%98)" target="_blank" rel="noopener">רובוטריקים</a> – <span class="movie-en">Transformers</span></div>
@@ -1295,7 +1450,7 @@
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9B%D7%A0%D7%A1_%D7%94%D7%A2%D7%AA%D7%99%D7%93%D7%A0%D7%99%D7%9D" target="_blank" rel="noopener">כנס העתידנים</a> – <span class="movie-en">The Congress</span></div>
           <div class="movie-meta"><strong>שנה:</strong> 2013 | <strong>אורך:</strong> 122 דק' | <strong>במאי:</strong> ארי פולמן | <strong>ארץ:</strong> ישראל, גרמניה, פולין, לוקסמבורג, צרפת, בלגיה</div>
-          <div class="movie-cast"><strong>שחקנים בולטים:</strong> רובין רייט ('וונדר וומן'), הארווי קייטל, ג'ון האם.</div>
+          <div class="movie-cast"><strong>שחקנים בולטים:</strong> רובין רייט ('הנסיכה הקסומה' / 'וונדר וומן'), הארווי קייטל, ג'ון האם.</div>
           <div class="movie-summary"><strong>תקציר:</strong> שחקנית מזדקנת מוכרת את דמותה הדיגיטלית לאולפן סרטים בעולם עתידני המשלב אנימציה ולייב-אקשן.</div>
         </div>
       </div>
@@ -1320,7 +1475,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="24" data-en="24 (TV series)" data-audience="טלי ואדם" data-genres="אקשן,אימה ומותחן" data-suggested-by="לינדה">
+      <div class="movie-card" data-movie="24" data-age="14+" data-en="24 (TV series)" data-audience="טלי ואדם" data-genres="אקשן,אימה ומותחן" data-suggested-by="לינדה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">📺</span>24</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/24_(%D7%A1%D7%93%D7%A8%D7%AA_%D7%98%D7%9C%D7%95%D7%95%D7%99%D7%96%D7%99%D7%94)" target="_blank" rel="noopener">24</a> – <span class="movie-en">24</span></div>
@@ -1350,7 +1505,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="מיליונים" data-en="Millions (2004 film)" data-audience="כולם" data-genres="קומדיה,דרמה ומוזיקה" data-suggested-by="לינדה">
+      <div class="movie-card" data-movie="מיליונים" data-age="10+" data-en="Millions (2004 film)" data-audience="כולם" data-genres="קומדיה,דרמה ומוזיקה" data-suggested-by="לינדה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>מיליונים</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9E%D7%99%D7%9C%D7%99%D7%95%D7%A0%D7%99%D7%9D" target="_blank" rel="noopener">מיליונים</a> – <span class="movie-en">Millions</span></div>
@@ -1430,7 +1585,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="דוגמה" data-en="Dogma (film)" data-audience="טלי ואדם" data-genres="קומדיה,פנטזיה" data-suggested-by="לינדה">
+      <div class="movie-card" data-movie="דוגמה" data-age="16+" data-en="Dogma (film)" data-audience="טלי ואדם" data-genres="קומדיה,פנטזיה" data-suggested-by="לינדה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>דוגמה</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%93%D7%95%D7%92%D7%9E%D7%94_(%D7%A1%D7%A8%D7%98)" target="_blank" rel="noopener">דוגמה</a> – <span class="movie-en">Dogma</span></div>
@@ -1470,7 +1625,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="מלתעות" data-en="Jaws (film)" data-audience="טלי ואדם" data-genres="אימה ומותחן" data-suggested-by="לינדה">
+      <div class="movie-card" data-movie="מלתעות" data-age="13+" data-en="Jaws (film)" data-audience="טלי ואדם" data-genres="אימה ומותחן" data-suggested-by="לינדה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>מלתעות</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9E%D7%9C%D7%AA%D7%A2%D7%95%D7%AA_(%D7%A1%D7%A8%D7%98)" target="_blank" rel="noopener">מלתעות</a> – <span class="movie-en">Jaws</span></div>
@@ -1500,7 +1655,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="דרקולה" data-en="Bram Stoker's Dracula (1992 film)" data-audience="טלי ואדם" data-genres="אימה ומותחן,פנטזיה" data-suggested-by="לינדה">
+      <div class="movie-card" data-movie="דרקולה" data-age="16+" data-en="Bram Stoker's Dracula (1992 film)" data-audience="טלי ואדם" data-genres="אימה ומותחן,פנטזיה" data-suggested-by="לינדה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>דרקולה</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%93%D7%A8%D7%A7%D7%95%D7%9C%D7%94_(%D7%A1%D7%A8%D7%98,_1992)" target="_blank" rel="noopener">דרקולה</a> – <span class="movie-en">Bram Stoker's Dracula</span></div>
@@ -1520,7 +1675,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="הטיסה" data-en="Flightplan" data-audience="טלי ואדם" data-genres="אימה ומותחן" data-suggested-by="לינדה">
+      <div class="movie-card" data-movie="הטיסה" data-age="13+" data-en="Flightplan" data-audience="טלי ואדם" data-genres="אימה ומותחן" data-suggested-by="לינדה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>הטיסה</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%94%D7%98%D7%99%D7%A1%D7%94_(%D7%A1%D7%A8%D7%98,_2005)" target="_blank" rel="noopener">הטיסה</a> – <span class="movie-en">Flightplan</span></div>
@@ -1620,7 +1775,7 @@
         </div>
       </div>
 
-      <div class="movie-card" data-movie="מייקל" data-en="Michael (1996 film)" data-audience="כולם" data-genres="דרמה ומוזיקה,פנטזיה" data-suggested-by="לינדה">
+      <div class="movie-card" data-movie="מייקל" data-age="10+" data-en="Michael (1996 film)" data-audience="כולם" data-genres="דרמה ומוזיקה,פנטזיה" data-suggested-by="לינדה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>מייקל</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%9E%D7%99%D7%99%D7%9B%D7%9C_(%D7%A1%D7%A8%D7%98,_1996)" target="_blank" rel="noopener">מייקל</a> – <span class="movie-en">Michael</span></div>
@@ -1708,7 +1863,7 @@
         </div>
       </div>
 
-      <div class="movie-card seen" data-movie="חולית" data-en="Dune (2021 film)" data-audience="טלי ואדם" data-genres="מדע בדיוני,אקשן" data-suggested-by="לינדה">
+      <div class="movie-card seen" data-movie="חולית" data-age="13+" data-en="Dune (2021 film)" data-audience="טלי ואדם" data-genres="מדע בדיוני,אקשן" data-suggested-by="לינדה">
         <div class="poster-wrap"><div class="poster-placeholder"><span class="emoji">🎬</span>חולית</div></div>
         <div class="movie-body">
           <div class="movie-title"><a href="https://he.wikipedia.org/wiki/%D7%97%D7%95%D7%9C%D7%99%D7%AA_(%D7%A1%D7%A8%D7%98,_2021)" target="_blank" rel="noopener">חולית</a> – <span class="movie-en">Dune</span></div>
@@ -1738,7 +1893,7 @@
 
   <script>
     // הדביקי כאן את כתובת ה-URL של Google Apps Script (מסתיימת ב-/exec) כדי לסנכרן הצבעות בין כולם:
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxtYJpAviD2KvqBwF3r_O9sOngHp83j_-1c_NePNrhIOFsnbd1ET_jgMzfv-_KgPkIP/exec';
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzvSNk7VyinGB-U6bmTRGLG5QuUnFxp_aOu4GGLFOOc7Y2-Cp9Ll7mQUc3659CVPnEF/exec';
 
     const GOOGLE_CLIENT_ID = '1049725029047-ehabl1mjl2f3apb4gc91svmr6qiihdmq.apps.googleusercontent.com';
     const EMAIL_TO_USER = {
@@ -1764,6 +1919,7 @@
     let metaState = {};
     let ratingsState = {};
     let showOnlyVoted = false;
+    let showOnlyShortlist = false;
     let selectedAudience = '';
     let selectedGenre = '';
     let sortByRating = true;
@@ -1771,6 +1927,8 @@
     const statusBar = document.getElementById('statusBar');
     const searchInput = document.getElementById('searchInput');
     const filterVotedBtn = document.getElementById('filterVotedBtn');
+    const filterShortlistBtn = document.getElementById('filterShortlistBtn');
+    const shortlistCountEl = document.getElementById('shortlistCount');
     const sortRatingBtn = document.getElementById('sortRatingBtn');
     const audienceFilterBtns = Array.from(document.querySelectorAll('.audience-filter'));
     const genreFilterBtns = Array.from(document.querySelectorAll('.genre-filter'));
@@ -1790,6 +1948,27 @@
       if (g === 'דרמה ומוזיקה') return 'g-drama';
       if (g === 'אנימציה') return 'g-animation';
       return '';
+    }
+
+    function renderAgeBadges() {
+      cards.forEach(card => {
+        const titleDiv = card.querySelector('.movie-title');
+        const age = card.dataset.age || '';
+        if (!titleDiv || !age || titleDiv.querySelector('.age-badge')) return;
+        const badge = document.createElement('span');
+        badge.className = 'age-badge';
+        badge.textContent = `גיל ${age}`;
+        titleDiv.appendChild(badge);
+      });
+    }
+
+    function updateShortlistCount() {
+      if (!shortlistCountEl) return;
+      const count = cards.filter(c => {
+        const m = metaState[c.dataset.movie];
+        return m && Boolean(m.shortlist);
+      }).length;
+      shortlistCountEl.textContent = String(count);
     }
 
     function renderGenreBadges() {
@@ -2008,6 +2187,7 @@
               note: m.note || '',
               watchedBy: m.watchedBy || [],
               seen: Boolean(m.seen),
+              shortlist: Boolean(m.shortlist),
               comments: m.comments || []
             })
           });
@@ -2050,11 +2230,13 @@
           note: '',
           watchedBy: [],
           seen: defaultSeen,
+          shortlist: false,
           comments: []
         };
       } else {
         if (!Array.isArray(metaState[movie].watchedBy)) metaState[movie].watchedBy = [];
         if (typeof metaState[movie].seen !== 'boolean') metaState[movie].seen = defaultSeen;
+        if (typeof metaState[movie].shortlist !== 'boolean') metaState[movie].shortlist = false;
         if (!Array.isArray(metaState[movie].comments)) metaState[movie].comments = [];
       }
       return metaState[movie];
@@ -2096,6 +2278,7 @@
             saveLocalMeta();
             syncMetaToRemote(movie);
             renderAudienceBadges();
+    updateShortlistCount();
             applyFilters();
           });
           suitRow.appendChild(btn);
@@ -2217,6 +2400,22 @@
           applySort();
           applyFilters();
         });
+        const shortlistBtn = document.createElement('button');
+        shortlistBtn.type = 'button';
+        const isShortlisted = Boolean(mMeta.shortlist);
+        shortlistBtn.className = 'shortlist-btn' + (isShortlisted ? ' active' : '');
+        shortlistBtn.textContent = isShortlisted ? '📌 לצפייה קרובה' : '📌 סמן לצפייה קרובה';
+        card.classList.toggle('shortlisted', isShortlisted);
+        shortlistBtn.addEventListener('click', () => {
+          mMeta.shortlist = !mMeta.shortlist;
+          card.classList.toggle('shortlisted', mMeta.shortlist);
+          saveLocalMeta();
+          syncMetaToRemote(movie);
+          updateShortlistCount();
+          renderAudienceBadges();
+          applyFilters();
+        });
+        watchedRow.appendChild(shortlistBtn);
         watchedRow.appendChild(moveBtn);
         container.appendChild(watchedRow);
 
@@ -2416,6 +2615,7 @@
           }
           applySeenPlacement();
           renderAudienceBadges();
+          updateShortlistCount();
           renderVoteRows();
           renderRatingWidgets();
           applySort();
@@ -2435,6 +2635,7 @@
         const mMeta = getMetaFor(card.dataset.movie, card.dataset.audience || '');
         const matchesSearch = !q || text.includes(q) || (mMeta.note && mMeta.note.toLowerCase().includes(q));
         const matchesVoted = !showOnlyVoted || getAverageRating(card.dataset.movie).count > 0;
+        const matchesShortlist = !showOnlyShortlist || Boolean(mMeta.shortlist);
         let matchesAudience = true;
         if (selectedAudience) {
           matchesAudience = mMeta.suitable.includes(selectedAudience) || mMeta.recommended.includes(selectedAudience);
@@ -2444,11 +2645,19 @@
           const cardGenres = (card.dataset.genres || '').split(',').map(s => s.trim());
           matchesGenre = cardGenres.includes(selectedGenre);
         }
-        card.style.display = (matchesSearch && matchesVoted && matchesAudience && matchesGenre) ? '' : 'none';
+        card.style.display = (matchesSearch && matchesVoted && matchesShortlist && matchesAudience && matchesGenre) ? '' : 'none';
       });
     }
 
     searchInput.addEventListener('input', applyFilters);
+    if (filterShortlistBtn) {
+      filterShortlistBtn.addEventListener('click', () => {
+        showOnlyShortlist = !showOnlyShortlist;
+        filterShortlistBtn.classList.toggle('active', showOnlyShortlist);
+        applyFilters();
+      });
+    }
+
     filterVotedBtn.addEventListener('click', () => {
       showOnlyVoted = !showOnlyVoted;
       filterVotedBtn.classList.toggle('active', showOnlyVoted);
@@ -2652,6 +2861,7 @@
     // --- אתחול ---
     updateTabCounts();
     renderGenreBadges();
+    renderAgeBadges();
     renderSuggestedByBadges();
     loadLocalMeta();
     function applySeenPlacement() {
@@ -2795,6 +3005,66 @@
     }
     initGoogleSignIn();
 
+
+    // --- הוספת סרט חדש לקטלוג (שמור ב-Google Sheets) ---
+    const addMovieModal = document.getElementById('addMovieModal');
+    const openAddMovieBtn = document.getElementById('openAddMovieBtn');
+    const cancelAddMovieBtn = document.getElementById('cancelAddMovieBtn');
+    const addMovieForm = document.getElementById('addMovieForm');
+
+    if (openAddMovieBtn && addMovieModal) {
+      openAddMovieBtn.addEventListener('click', () => {
+        if (!currentUser) {
+          alert('כדי להוסיף סרט חדש, יש להתחבר תחילה עם חשבון Google בראש הדף.');
+          return;
+        }
+        addMovieModal.classList.add('open');
+      });
+    }
+    if (cancelAddMovieBtn && addMovieModal) {
+      cancelAddMovieBtn.addEventListener('click', () => addMovieModal.classList.remove('open'));
+    }
+    if (addMovieModal) {
+      addMovieModal.addEventListener('click', (e) => {
+        if (e.target === addMovieModal) addMovieModal.classList.remove('open');
+      });
+    }
+
+    if (addMovieForm) {
+      addMovieForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const title = document.getElementById('newMovieTitle').value.trim();
+        if (!title) return;
+        const en = document.getElementById('newMovieEn').value.trim();
+        const year = document.getElementById('newMovieYear').value.trim();
+        const age = document.getElementById('newMovieAge').value.trim();
+        const summary = document.getElementById('newMovieSummary').value.trim();
+        const genres = Array.from(document.querySelectorAll('#newMovieGenres input:checked')).map(cb => cb.value);
+
+        const movieObj = { title, en, year, age, summary, genres, suggestedBy: currentUser || 'לינדה' };
+        if (SCRIPT_URL && googleIdToken) {
+          try {
+            const res = await fetch(SCRIPT_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ type: 'add_movie', idToken: googleIdToken, movieObj })
+            });
+            const data = await res.json();
+            if (!data || !data.ok) {
+              alert('שגיאה בשמירת הסרט. ודאו שפרסמתם גרסה חדשה של Code.gs.');
+              return;
+            }
+          } catch (err) {
+            alert('לא ניתן להתחבר לשרת כרגע.');
+            return;
+          }
+        }
+        addMovieForm.reset();
+        addMovieModal.classList.remove('open');
+        alert(`הסרט "${title}" נוסף בהצלחה! רעננו את הדף כדי לראותו.`);
+      });
+    }
+
     // --- פתיחת וסגירת האמבלם בגדול ---
     const emblemTrigger = document.getElementById('emblemTrigger');
     const emblemModal = document.getElementById('emblemModal');
@@ -2815,5 +3085,52 @@
   <div id="emblemModal" class="emblem-modal">
     <img src="emblem.jpg" alt="סמל משפחת קופרמן - תצוגה מוגדלת" />
   </div>
+
+  <div id="addMovieModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3>➕ הוספת סרט חדש לקטלוג</h3>
+      <form id="addMovieForm">
+        <div class="modal-field">
+          <label for="newMovieTitle">שם הסרט בעברית *</label>
+          <input type="text" id="newMovieTitle" required placeholder="למשל: הנסיכה הקסומה" />
+        </div>
+        <div class="modal-field">
+          <label for="newMovieEn">שם באנגלית (למשיכת תמונה מוויקיפדיה)</label>
+          <input type="text" id="newMovieEn" placeholder="The Princess Bride" />
+        </div>
+        <div class="modal-field" style="display:flex; gap:0.5rem;">
+          <div style="flex:1;">
+            <label for="newMovieYear">שנה</label>
+            <input type="text" id="newMovieYear" placeholder="1987" />
+          </div>
+          <div style="flex:1;">
+            <label for="newMovieAge">גיל מומלץ</label>
+            <input type="text" id="newMovieAge" placeholder="למשל: 10+" />
+          </div>
+        </div>
+        <div class="modal-field">
+          <label>ז'אנרים</label>
+          <div class="modal-genres-grid" id="newMovieGenres">
+            <label><input type="checkbox" value="אקשן" /> אקשן</label>
+            <label><input type="checkbox" value="מדע בדיוני" /> מדע בדיוני</label>
+            <label><input type="checkbox" value="פנטזיה" /> פנטזיה</label>
+            <label><input type="checkbox" value="קומדיה" /> קומדיה</label>
+            <label><input type="checkbox" value="אימה ומותחן" /> אימה ומותחן</label>
+            <label><input type="checkbox" value="דרמה ומוזיקה" /> דרמה ומוזיקה</label>
+            <label><input type="checkbox" value="אנימציה" /> אנימציה</label>
+          </div>
+        </div>
+        <div class="modal-field">
+          <label for="newMovieSummary">תקציר קצר</label>
+          <textarea id="newMovieSummary" rows="2" placeholder="משפט או שניים על מה הסרט..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="filter-btn" id="cancelAddMovieBtn">ביטול</button>
+          <button type="submit" class="add-movie-btn">שמור והוסף</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
 </body>
 </html>
