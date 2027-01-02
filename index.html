@@ -64,25 +64,27 @@
     }
 
     .family-emblem {
-      position: absolute;
-      right: 16px;
-      top: 2px;
-      width: 140px;
-      height: 140px;
+      position: fixed;
+      left: 50%;
+      top: 120px;
+      transform: translateX(-50%);
+      width: min(72vw, 520px);
+      height: min(72vw, 520px);
       object-fit: cover;
       border-radius: 50%;
-      border: 4px solid rgba(245, 208, 97, 0.92);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
-      opacity: 0.95;
+      border: 3px solid rgba(245, 208, 97, 0.28);
+      box-shadow: 0 12px 36px rgba(15, 23, 42, 0.08);
+      opacity: 0.16;
       cursor: zoom-in;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 20;
-      background: #1e293b;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 1;
+      pointer-events: auto;
+      background: transparent;
     }
 
     .family-emblem:hover {
-      opacity: 1;
-      transform: scale(1.06);
+      opacity: 0.32;
+      transform: translateX(-50%) scale(1.02);
     }
 
     .emblem-modal {
@@ -127,6 +129,8 @@
     }
 
     .container {
+      position: relative;
+      z-index: 5;
       max-width: 1180px;
       margin: 0.7rem auto 3rem;
       padding: 0 1rem;
@@ -970,10 +974,9 @@
         margin: 0.6rem 0 0.7rem;
       }
       .family-emblem {
-        width: 76px;
-        height: 76px;
-        right: 8px;
-        top: 4px;
+        width: min(84vw, 340px);
+        height: min(84vw, 340px);
+        top: 135px;
       }
       header h1 {
         font-size: 1.05rem;
@@ -1225,20 +1228,48 @@
       margin-top: 1rem;
     }
 
-    .family-emblem {
-      border: 3px solid rgba(245, 208, 97, 0.95) !important;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4) !important;
-    }
 
-    .family-emblem:hover {
-      box-shadow: 0 10px 26px rgba(245, 208, 97, 0.35) !important;
-    }
 
     .filter-btn.active {
       background: linear-gradient(135deg, #2563eb, #1d4ed8);
       color: #fff;
       border-color: #eab308;
       box-shadow: 0 0 0 1px rgba(234, 179, 8, 0.55);
+    }
+
+    .share-link-btn {
+      padding: 0.22rem 0.62rem;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #1e3a8a;
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .share-link-btn:hover {
+      border-color: #3b82f6;
+      background: #eff6ff;
+    }
+
+    .share-link-btn.copied {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #166534;
+    }
+
+    @keyframes moviePulse {
+      0% { box-shadow: 0 0 0 0 rgba(234, 179, 8, 0.75); }
+      100% { box-shadow: 0 0 0 14px rgba(234, 179, 8, 0); }
+    }
+
+    .movie-card.shared-highlight {
+      border-color: #eab308;
+      background: #fffbeb;
+      animation: moviePulse 1.3s ease-out 2;
     }
   </style>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -1920,14 +1951,51 @@
       'uri.golomb@gmail.com': 'אורי',
       'tali.golomb.2012@gmail.com': 'טלי'
     };
+    const AUTH_SESSION_KEY = 'kuperman_movies_auth_v1';
     let currentUser = null;
     let currentEmail = null;
     let googleIdToken = null;
+
+    function saveAuthSession() {
+      try {
+        if (currentUser && currentEmail && googleIdToken) {
+          sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({
+            user: currentUser,
+            email: currentEmail,
+            token: googleIdToken
+          }));
+        } else {
+          sessionStorage.removeItem(AUTH_SESSION_KEY);
+        }
+      } catch (e) {}
+    }
+
+    function restoreAuthSession() {
+      try {
+        const raw = sessionStorage.getItem(AUTH_SESSION_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.token || !parsed.email) return;
+        const payload = parseJwtPayload(parsed.token);
+        const nowSec = Math.floor(Date.now() / 1000);
+        if (payload && payload.exp && payload.exp <= nowSec) {
+          sessionStorage.removeItem(AUTH_SESSION_KEY);
+          return;
+        }
+        const mapped = EMAIL_TO_USER[String(parsed.email).toLowerCase()];
+        if (mapped) {
+          currentUser = mapped;
+          currentEmail = String(parsed.email).toLowerCase();
+          googleIdToken = parsed.token;
+        }
+      } catch (e) {}
+    }
 
     const VOTERS = ['לינדה', 'אדם', 'טלי', 'הילה', 'רועי', 'אורי'];
     const STORAGE_KEY = 'kuperman_movies_votes_v1';
     const META_STORAGE_KEY = 'kuperman_movies_meta_v1';
     const RATINGS_STORAGE_KEY = 'kuperman_movies_ratings_v1';
+    const CUSTOM_MOVIES_KEY = 'kuperman_custom_movies_v1';
     const POSTER_CACHE_KEY = 'kuperman_movies_posters_v2';
     const KIDS = ['טלי', 'אדם', 'הילה'];
 
@@ -1948,12 +2016,97 @@
     const sortRatingBtn = document.getElementById('sortRatingBtn');
     const audienceFilterBtns = Array.from(document.querySelectorAll('.audience-filter'));
     const genreFilterBtns = Array.from(document.querySelectorAll('.genre-filter'));
-    const cards = Array.from(document.querySelectorAll('.movie-card'));
+    let cards = Array.from(document.querySelectorAll('.movie-card'));
+    function refreshCardsRef() {
+      cards = Array.from(document.querySelectorAll('.movie-card'));
+      cards.forEach((card, idx) => {
+        if (!card.dataset.origIndex) card.dataset.origIndex = String(1000 + idx);
+      });
+    }
     const unseenList = document.getElementById('unseenList');
     const seenList = document.getElementById('seenList');
 
     // שמירת הסדר המקורי של הכרטיסיות למקרה שמבטלים מיון
     cards.forEach((card, idx) => { card.dataset.origIndex = String(idx); });
+
+
+    function slugifyMovie(title) {
+      return 'movie-' + encodeURIComponent(String(title || '').trim().replace(/\s+/g, '-'));
+    }
+
+    function appendCustomMovieCard(m) {
+      if (!m || !m.title || !unseenList) return;
+      const existing = Array.from(document.querySelectorAll('.movie-card')).find(
+        c => (c.dataset.movie || '').trim() === m.title.trim()
+      );
+      if (existing) return;
+
+      const card = document.createElement('div');
+      card.className = 'movie-card';
+      card.dataset.movie = m.title.trim();
+      if (m.en) card.dataset.en = m.en.trim();
+      if (m.age) card.dataset.age = m.age.trim();
+      card.dataset.audience = 'כולם';
+      const genresList = Array.isArray(m.genres) ? m.genres : String(m.genres || '').split(',').map(s => s.trim()).filter(Boolean);
+      card.dataset.genres = genresList.join(',');
+      card.dataset.suggestedBy = m.suggestedBy || currentUser || 'לינדה';
+      card.id = slugifyMovie(m.title);
+
+      const posterWrap = document.createElement('div');
+      posterWrap.className = 'poster-wrap';
+      posterWrap.innerHTML = `<div class="poster-placeholder"><span class="emoji">🎬</span>${m.title}</div>`;
+
+      const body = document.createElement('div');
+      body.className = 'movie-body';
+
+      const titleDiv = document.createElement('div');
+      titleDiv.className = 'movie-title';
+      const titleText = document.createElement('span');
+      titleText.textContent = m.title;
+      titleDiv.appendChild(titleText);
+      if (m.en) {
+        const enSpan = document.createElement('span');
+        enSpan.className = 'movie-en';
+        enSpan.textContent = ` – ${m.en}`;
+        titleDiv.appendChild(enSpan);
+      }
+
+      const metaDiv = document.createElement('div');
+      metaDiv.className = 'movie-meta';
+      const yearPart = m.year ? `<strong>שנה:</strong> ${m.year}` : '<strong>שנה:</strong> חדש';
+      metaDiv.innerHTML = `${yearPart} | <strong>נוסף למשפחה</strong>`;
+
+      const sumDiv = document.createElement('div');
+      sumDiv.className = 'movie-summary';
+      sumDiv.innerHTML = `<strong>תקציר:</strong> ${m.summary || 'סרט חדש שהוצע על ידי המשפחה.'}`;
+
+      body.appendChild(titleDiv);
+      body.appendChild(metaDiv);
+      body.appendChild(sumDiv);
+      card.appendChild(posterWrap);
+      card.appendChild(body);
+      unseenList.prepend(card);
+      refreshCardsRef();
+    }
+
+    function loadLocalCustomMovies() {
+      try {
+        const list = JSON.parse(localStorage.getItem(CUSTOM_MOVIES_KEY) || '[]');
+        if (Array.isArray(list)) {
+          list.forEach(m => appendCustomMovieCard(m));
+        }
+      } catch (e) {}
+    }
+
+    function saveLocalCustomMovie(m) {
+      try {
+        const list = JSON.parse(localStorage.getItem(CUSTOM_MOVIES_KEY) || '[]');
+        if (!list.some(item => item && item.title === m.title)) {
+          list.push(m);
+          localStorage.setItem(CUSTOM_MOVIES_KEY, JSON.stringify(list));
+        }
+      } catch (e) {}
+    }
 
     function getGenreClass(g) {
       if (g === 'אקשן') return 'g-action';
@@ -2415,6 +2568,10 @@
           renderAudienceBadges();
           applySort();
           applyFilters();
+          if (currentUser) {
+            updateAuthUI();
+            renderRatingWidgets();
+          }
         });
         const shortlistBtn = document.createElement('button');
         shortlistBtn.type = 'button';
@@ -2431,7 +2588,34 @@
           renderAudienceBadges();
           applyFilters();
         });
+        const shareBtn = document.createElement('button');
+        shareBtn.type = 'button';
+        shareBtn.className = 'share-link-btn';
+        shareBtn.textContent = '🔗 שתף קישור';
+        card.id = card.id || slugifyMovie(movie);
+        shareBtn.addEventListener('click', async () => {
+          const baseUrl = window.location.href.split('#')[0];
+          const shareUrl = `${baseUrl}#${card.id}`;
+          try {
+            await navigator.clipboard.writeText(shareUrl);
+          } catch (err) {
+            const temp = document.createElement('input');
+            temp.value = shareUrl;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            temp.remove();
+          }
+          shareBtn.classList.add('copied');
+          shareBtn.textContent = '✓ הקישור הועתק!';
+          setTimeout(() => {
+            shareBtn.classList.remove('copied');
+            shareBtn.textContent = '🔗 שתף קישור';
+          }, 1800);
+        });
+
         watchedRow.appendChild(shortlistBtn);
+        watchedRow.appendChild(shareBtn);
         watchedRow.appendChild(moveBtn);
         container.appendChild(watchedRow);
 
@@ -2624,6 +2808,59 @@
               metaState[movie] = data.meta[movie];
             });
             saveLocalMeta();
+          }
+          if (Array.isArray(data.customMovies)) {
+            data.customMovies.forEach(m => {
+              saveLocalCustomMovie(m);
+              appendCustomMovieCard(m);
+            });
+            renderGenreBadges();
+            renderAgeBadges();
+            renderSuggestedByBadges();
+            loadPosters();
+
+    function handleSharedMovieHash() {
+      const hash = window.location.hash || '';
+      if (!hash.startsWith('#movie-')) return;
+      const targetId = hash.slice(1);
+      const targetCard = document.getElementById(targetId) || Array.from(document.querySelectorAll('.movie-card')).find(
+        c => slugifyMovie(c.dataset.movie) === targetId
+      );
+      if (!targetCard) return;
+
+      const isSeenCard = targetCard.classList.contains('seen');
+      if (isSeenCard && tabSeenBtn) {
+        tabSeenBtn.click();
+      } else if (!isSeenCard && tabUnseenBtn) {
+        tabUnseenBtn.click();
+      }
+
+      // Reset filters if card is hidden
+      if (targetCard.style.display === 'none') {
+        searchInput.value = '';
+        selectedAudience = '';
+        selectedGenre = '';
+        showOnlyVoted = false;
+        showOnlyShortlist = false;
+        filterVotedBtn.classList.remove('active');
+        if (filterShortlistBtn) filterShortlistBtn.classList.remove('active');
+        audienceFilterBtns.forEach(b => b.classList.remove('active'));
+        genreFilterBtns.forEach(b => b.classList.remove('active'));
+        applyFilters();
+      }
+
+      setTimeout(() => {
+        targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        targetCard.classList.add('shared-highlight');
+        setTimeout(() => targetCard.classList.remove('shared-highlight'), 2800);
+      }, 220);
+    }
+
+    loadLocalCustomMovies();
+    refreshCardsRef();
+    window.addEventListener('hashchange', handleSharedMovieHash);
+    setTimeout(handleSharedMovieHash, 350);
+
           }
           if (data.ratings) {
             ratingsState = data.ratings;
@@ -2961,6 +3198,7 @@
           currentUser = null;
           currentEmail = null;
           googleIdToken = null;
+          saveAuthSession();
           if (window.google && google.accounts && google.accounts.id) {
             google.accounts.id.disableAutoSelect();
           }
@@ -2994,6 +3232,7 @@
       currentEmail = email;
       currentUser = mappedName;
       googleIdToken = response.credential;
+      saveAuthSession();
       updateAuthUI();
       renderRatingWidgets();
     }
@@ -3019,6 +3258,9 @@
         setTimeout(initGoogleSignIn, 250);
       }
     }
+    restoreAuthSession();
+    updateAuthUI();
+    renderRatingWidgets();
     initGoogleSignIn();
 
 
@@ -3028,21 +3270,19 @@
     const cancelAddMovieBtn = document.getElementById('cancelAddMovieBtn');
     const addMovieForm = document.getElementById('addMovieForm');
 
-    if (openAddMovieBtn && addMovieModal) {
-      openAddMovieBtn.addEventListener('click', () => {
-        if (!currentUser) {
-          alert('כדי להוסיף סרט חדש, יש להתחבר תחילה עם חשבון Google בראש הדף.');
-          return;
-        }
-        addMovieModal.classList.add('open');
-      });
-    }
+
     if (cancelAddMovieBtn && addMovieModal) {
       cancelAddMovieBtn.addEventListener('click', () => addMovieModal.classList.remove('open'));
     }
     if (addMovieModal) {
       addMovieModal.addEventListener('click', (e) => {
         if (e.target === addMovieModal) addMovieModal.classList.remove('open');
+      });
+    }
+
+    if (openAddMovieBtn && addMovieModal) {
+      openAddMovieBtn.addEventListener('click', () => {
+        addMovieModal.classList.add('open');
       });
     }
 
@@ -3057,27 +3297,46 @@
         const summary = document.getElementById('newMovieSummary').value.trim();
         const genres = Array.from(document.querySelectorAll('#newMovieGenres input:checked')).map(cb => cb.value);
 
-        const movieObj = { title, en, year, age, summary, genres, suggestedBy: currentUser || 'לינדה' };
-        if (SCRIPT_URL && googleIdToken) {
+        const movieObj = {
+          title,
+          en,
+          year,
+          age,
+          summary,
+          genres,
+          suggestedBy: currentUser || 'לינדה'
+        };
+
+        saveLocalCustomMovie(movieObj);
+        appendCustomMovieCard(movieObj);
+        renderGenreBadges();
+        renderAgeBadges();
+        renderSuggestedByBadges();
+        renderAudienceBadges();
+        renderRatingWidgets();
+        updateTabCounts();
+        applyFilters();
+        if (en) loadPosters();
+
+        if (SCRIPT_URL) {
           try {
-            const res = await fetch(SCRIPT_URL, {
+            await fetch(SCRIPT_URL, {
               method: 'POST',
               headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify({ type: 'add_movie', idToken: googleIdToken, movieObj })
+              body: JSON.stringify({
+                type: 'add_movie',
+                idToken: googleIdToken || '',
+                email: currentEmail || '',
+                movieObj
+              })
             });
-            const data = await res.json();
-            if (!data || !data.ok) {
-              alert('שגיאה בשמירת הסרט. ודאו שפרסמתם גרסה חדשה של Code.gs.');
-              return;
-            }
           } catch (err) {
-            alert('לא ניתן להתחבר לשרת כרגע.');
-            return;
+            console.warn('Add movie remote sync warning:', err);
           }
         }
+
         addMovieForm.reset();
         addMovieModal.classList.remove('open');
-        alert(`הסרט "${title}" נוסף בהצלחה! רעננו את הדף כדי לראותו.`);
       });
     }
 
