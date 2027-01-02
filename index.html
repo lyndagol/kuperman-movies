@@ -63,41 +63,17 @@
       pointer-events: none;
     }
 
-    .family-emblem {
-      position: fixed;
-      left: 50%;
-      top: 120px;
-      transform: translateX(-50%);
-      width: min(72vw, 520px);
-      height: min(72vw, 520px);
-      object-fit: cover;
-      border-radius: 50%;
-      border: 3px solid rgba(245, 208, 97, 0.28);
-      box-shadow: 0 12px 36px rgba(15, 23, 42, 0.08);
-      opacity: 0.16;
-      cursor: zoom-in;
-      transition: opacity 0.25s ease, transform 0.25s ease;
-      z-index: 1;
-      pointer-events: auto;
-      background: transparent;
-    }
-
-    .family-emblem:hover {
-      opacity: 0.32;
-      transform: translateX(-50%) scale(1.02);
-    }
-
     .emblem-modal {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.90);
+      background: rgba(10, 15, 28, 0.94);
       z-index: 1000;
       align-items: center;
       justify-content: center;
-      padding: 0.75rem;
+      padding: 0.25rem;
       cursor: zoom-out;
-      backdrop-filter: blur(5px);
+      backdrop-filter: blur(6px);
     }
 
     .emblem-modal.open {
@@ -105,14 +81,14 @@
     }
 
     .emblem-modal img {
-      max-width: 96vw;
-      max-height: 96vh;
-      width: min(96vw, 96vh);
-      height: min(96vw, 96vh);
+      width: min(99vw, 99vh, 960px);
+      height: min(99vw, 99vh, 960px);
+      max-width: 99vw;
+      max-height: 99vh;
       object-fit: contain;
-      border-radius: 20px;
+      border-radius: 24px;
       border: 4px solid #f5d061;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85);
     }
 
     header h1 {
@@ -973,11 +949,6 @@
         font-size: 1.15rem;
         margin: 0.6rem 0 0.7rem;
       }
-      .family-emblem {
-        width: min(84vw, 340px);
-        height: min(84vw, 340px);
-        top: 135px;
-      }
       header h1 {
         font-size: 1.05rem;
       }
@@ -1271,14 +1242,37 @@
       background: #fffbeb;
       animation: moviePulse 1.3s ease-out 2;
     }
+
+    .header-emblem {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #f5d061;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+      cursor: zoom-in;
+      flex-shrink: 0;
+      transition: transform 0.15s ease;
+    }
+
+    .header-emblem:hover {
+      transform: scale(1.08);
+    }
+
+    .header-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      pointer-events: auto;
+    }
   </style>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
   <header>
-    <img src="emblem.jpg" alt="סמל משפחת קופרמן" class="family-emblem" id="emblemTrigger" title="לחצו להגדלת הסמל" />
     <div class="header-inner">
-      <div>
+      <div class="header-brand">
+        <img src="emblem.jpg" alt="סמל משפחת קופרמן" class="header-emblem" id="emblemTrigger" title="לחצו להגדלת הסמל" />
         <h1>🎬 סינמה קופרמן</h1>
       </div>
     </div>
@@ -1958,36 +1952,40 @@
 
     function saveAuthSession() {
       try {
-        if (currentUser && currentEmail && googleIdToken) {
-          sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({
+        if (currentUser && currentEmail) {
+          localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({
             user: currentUser,
             email: currentEmail,
-            token: googleIdToken
+            token: googleIdToken || '',
+            savedAt: Date.now()
           }));
         } else {
-          sessionStorage.removeItem(AUTH_SESSION_KEY);
+          localStorage.removeItem(AUTH_SESSION_KEY);
         }
       } catch (e) {}
     }
 
     function restoreAuthSession() {
       try {
-        const raw = sessionStorage.getItem(AUTH_SESSION_KEY);
+        const raw = localStorage.getItem(AUTH_SESSION_KEY);
         if (!raw) return;
         const parsed = JSON.parse(raw);
-        if (!parsed || !parsed.token || !parsed.email) return;
-        const payload = parseJwtPayload(parsed.token);
-        const nowSec = Math.floor(Date.now() / 1000);
-        if (payload && payload.exp && payload.exp <= nowSec) {
-          sessionStorage.removeItem(AUTH_SESSION_KEY);
-          return;
-        }
-        const mapped = EMAIL_TO_USER[String(parsed.email).toLowerCase()];
-        if (mapped) {
-          currentUser = mapped;
-          currentEmail = String(parsed.email).toLowerCase();
+        if (!parsed || !parsed.email) return;
+        const email = String(parsed.email).toLowerCase();
+        const mapped = EMAIL_TO_USER[email];
+        if (!mapped) return;
+        // If token exists and has an expiration timestamp in the past, clear it
+        if (parsed.token) {
+          const payload = parseJwtPayload(parsed.token);
+          const nowSec = Math.floor(Date.now() / 1000);
+          if (payload && payload.exp && payload.exp <= nowSec) {
+            localStorage.removeItem(AUTH_SESSION_KEY);
+            return;
+          }
           googleIdToken = parsed.token;
         }
+        currentUser = mapped;
+        currentEmail = email;
       } catch (e) {}
     }
 
@@ -2818,49 +2816,6 @@
             renderAgeBadges();
             renderSuggestedByBadges();
             loadPosters();
-
-    function handleSharedMovieHash() {
-      const hash = window.location.hash || '';
-      if (!hash.startsWith('#movie-')) return;
-      const targetId = hash.slice(1);
-      const targetCard = document.getElementById(targetId) || Array.from(document.querySelectorAll('.movie-card')).find(
-        c => slugifyMovie(c.dataset.movie) === targetId
-      );
-      if (!targetCard) return;
-
-      const isSeenCard = targetCard.classList.contains('seen');
-      if (isSeenCard && tabSeenBtn) {
-        tabSeenBtn.click();
-      } else if (!isSeenCard && tabUnseenBtn) {
-        tabUnseenBtn.click();
-      }
-
-      // Reset filters if card is hidden
-      if (targetCard.style.display === 'none') {
-        searchInput.value = '';
-        selectedAudience = '';
-        selectedGenre = '';
-        showOnlyVoted = false;
-        showOnlyShortlist = false;
-        filterVotedBtn.classList.remove('active');
-        if (filterShortlistBtn) filterShortlistBtn.classList.remove('active');
-        audienceFilterBtns.forEach(b => b.classList.remove('active'));
-        genreFilterBtns.forEach(b => b.classList.remove('active'));
-        applyFilters();
-      }
-
-      setTimeout(() => {
-        targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        targetCard.classList.add('shared-highlight');
-        setTimeout(() => targetCard.classList.remove('shared-highlight'), 2800);
-      }, 220);
-    }
-
-    loadLocalCustomMovies();
-    refreshCardsRef();
-    window.addEventListener('hashchange', handleSharedMovieHash);
-    setTimeout(handleSharedMovieHash, 350);
-
           }
           if (data.ratings) {
             ratingsState = data.ratings;
@@ -3141,6 +3096,48 @@
     applySort();
     loadRemoteVotes();
     loadPosters();
+    function handleSharedMovieHash() {
+      const hash = window.location.hash || '';
+      if (!hash.startsWith('#movie-')) return;
+      const targetId = hash.slice(1);
+      const targetCard = document.getElementById(targetId) || Array.from(document.querySelectorAll('.movie-card')).find(
+        c => slugifyMovie(c.dataset.movie) === targetId
+      );
+      if (!targetCard) return;
+
+      const isSeenCard = targetCard.classList.contains('seen');
+      if (isSeenCard && tabSeenBtn) {
+        tabSeenBtn.click();
+      } else if (!isSeenCard && tabUnseenBtn) {
+        tabUnseenBtn.click();
+      }
+
+      // Reset filters if card is hidden
+      if (targetCard.style.display === 'none') {
+        searchInput.value = '';
+        selectedAudience = '';
+        selectedGenre = '';
+        showOnlyVoted = false;
+        showOnlyShortlist = false;
+        filterVotedBtn.classList.remove('active');
+        if (filterShortlistBtn) filterShortlistBtn.classList.remove('active');
+        audienceFilterBtns.forEach(b => b.classList.remove('active'));
+        genreFilterBtns.forEach(b => b.classList.remove('active'));
+        applyFilters();
+      }
+
+      setTimeout(() => {
+        targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        targetCard.classList.add('shared-highlight');
+        setTimeout(() => targetCard.classList.remove('shared-highlight'), 2800);
+      }, 220);
+    }
+
+    loadLocalCustomMovies();
+    refreshCardsRef();
+    window.addEventListener('hashchange', handleSharedMovieHash);
+    setTimeout(handleSharedMovieHash, 350);
+
 
 
     // --- כפתור סינון מתקפל בטלפון ---
@@ -3264,38 +3261,56 @@
     initGoogleSignIn();
 
 
-    // --- הוספת סרט חדש לקטלוג (שמור ב-Google Sheets) ---
-    const addMovieModal = document.getElementById('addMovieModal');
-    const openAddMovieBtn = document.getElementById('openAddMovieBtn');
-    const cancelAddMovieBtn = document.getElementById('cancelAddMovieBtn');
-    const addMovieForm = document.getElementById('addMovieForm');
-
-
-    if (cancelAddMovieBtn && addMovieModal) {
-      cancelAddMovieBtn.addEventListener('click', () => addMovieModal.classList.remove('open'));
-    }
-    if (addMovieModal) {
-      addMovieModal.addEventListener('click', (e) => {
-        if (e.target === addMovieModal) addMovieModal.classList.remove('open');
-      });
+    // --- הוספת סרט חדש לקטלוג (שמור מקומית + סנכרון ל-Google Sheets) ---
+    function openAddMovieModal() {
+      const modal = document.getElementById('addMovieModal');
+      if (modal) {
+        modal.classList.add('open');
+        const firstInput = document.getElementById('newMovieTitle');
+        if (firstInput) setTimeout(() => firstInput.focus(), 50);
+      }
     }
 
-    if (openAddMovieBtn && addMovieModal) {
-      openAddMovieBtn.addEventListener('click', () => {
-        addMovieModal.classList.add('open');
-      });
+    function closeAddMovieModal() {
+      const modal = document.getElementById('addMovieModal');
+      if (modal) modal.classList.remove('open');
     }
 
-    if (addMovieForm) {
-      addMovieForm.addEventListener('submit', async (e) => {
+    document.addEventListener('click', (e) => {
+      const target = e.target && e.target.closest ? e.target : null;
+      if (!target) return;
+
+      if (target.closest('#openAddMovieBtn')) {
         e.preventDefault();
-        const title = document.getElementById('newMovieTitle').value.trim();
+        openAddMovieModal();
+        return;
+      }
+
+      if (target.closest('#cancelAddMovieBtn')) {
+        e.preventDefault();
+        closeAddMovieModal();
+        return;
+      }
+
+      const modal = document.getElementById('addMovieModal');
+      if (modal && e.target === modal) {
+        closeAddMovieModal();
+      }
+    });
+
+    const addMovieFormEl = document.getElementById('addMovieForm');
+    if (addMovieFormEl) {
+      addMovieFormEl.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const titleInput = document.getElementById('newMovieTitle');
+        const title = titleInput ? titleInput.value.trim() : '';
         if (!title) return;
-        const en = document.getElementById('newMovieEn').value.trim();
-        const year = document.getElementById('newMovieYear').value.trim();
-        const age = document.getElementById('newMovieAge').value.trim();
-        const summary = document.getElementById('newMovieSummary').value.trim();
-        const genres = Array.from(document.querySelectorAll('#newMovieGenres input:checked')).map(cb => cb.value);
+
+        const en = (document.getElementById('newMovieEn')?.value || '').trim();
+        const year = (document.getElementById('newMovieYear')?.value || '').trim();
+        const age = (document.getElementById('newMovieAge')?.value || '').trim();
+        const summary = (document.getElementById('newMovieSummary')?.value || '').trim();
+        const genres = Array.from(document.querySelectorAll('#newMovieGenres input[type="checkbox"]:checked')).map(cb => cb.value);
 
         const movieObj = {
           title,
@@ -3313,8 +3328,10 @@
         renderAgeBadges();
         renderSuggestedByBadges();
         renderAudienceBadges();
+        updateShortlistCount();
         renderRatingWidgets();
         updateTabCounts();
+        applySort();
         applyFilters();
         if (en) loadPosters();
 
@@ -3335,8 +3352,8 @@
           }
         }
 
-        addMovieForm.reset();
-        addMovieModal.classList.remove('open');
+        addMovieFormEl.reset();
+        closeAddMovieModal();
       });
     }
 
